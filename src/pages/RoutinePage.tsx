@@ -20,12 +20,14 @@ import {
   setGameBounds,
   showGame,
 } from "../games/gameViews";
-import { stepIndex } from "../routine/routine";
+import { dayOutcome, stepIndex } from "../routine/routine";
 import { strings } from "../strings";
 import { DayFooter } from "./routine/DayFooter";
 import { DayHead } from "./routine/DayHead";
+import { DonePage } from "./routine/DonePage";
 import { GameList } from "./routine/GameList";
 import { PanelHeader } from "./routine/PanelHeader";
+import { useTear } from "./routine/useTear";
 
 const BUBBLE_ID = "synopsis-bubble";
 const MENU_ANSWER_COOLDOWN_MS = 500;
@@ -71,6 +73,8 @@ export function RoutinePage() {
   const pendingSelect = useRef<string | null>(null);
   const pickUrl = pick?.url ?? null;
   const headerAnother = useRefocus(pickBusy);
+  const outcome = dayOutcome(state);
+  const { phase, showToday, setShowToday } = useTear(outcome);
   const orderRef = useRef(state.order);
   orderRef.current = state.order;
   const game = state.order[state.current];
@@ -280,32 +284,79 @@ export function RoutinePage() {
   const hideBubble = () => setBubble(null);
 
   const width = clampSidebarWidth(draftWidth ?? sidebarWidth, windowWidth);
+  const ended = !showToday && outcome !== "open";
+  const select = (index: number) => {
+    setTrying(false);
+    setShowToday(true);
+    dispatch({ type: "select", index });
+  };
+  const footer = (
+    <DayFooter
+      finished={finishedCount}
+      total={total}
+      dayStreak={dayStreak}
+      endedStreak={endedStreak}
+      offline={false}
+    />
+  );
+  const list = (inert: boolean) => (
+    <GameList
+      order={state.order}
+      statuses={state.statuses}
+      current={state.current}
+      trying={showTrial}
+      streaks={gameStreaks}
+      describedId={
+        !inert && bubble?.key.startsWith("row:") && bubbleText?.synopsis
+          ? (bubbleGame?.id ?? null)
+          : null
+      }
+      bubbleId={BUBBLE_ID}
+      onSelect={select}
+      onShowBubble={(id, el) => showBubble(`row:${id}`, el)}
+      onHideBubble={hideBubble}
+    />
+  );
+  // Today's page, still in its last state, lifting off while tomorrow's shows.
+  const sheet =
+    phase === "idle" ? undefined : (
+      <div className={`page tear-sheet ${phase}`} aria-hidden="true" inert>
+        <DayHead day={state.day} />
+        {list(true)}
+        {footer}
+      </div>
+    );
 
   return (
     <div className="routine">
       <aside style={{ width }}>
-        <Board>
-          <h2 className="sr-only">{strings.aside.title}</h2>
-          <DayHead day={state.day} />
-          <GameList
-            order={state.order}
-            statuses={state.statuses}
-            current={state.current}
-            trying={showTrial}
-            streaks={gameStreaks}
-            describedId={
-              bubble?.key.startsWith("row:") && bubbleText?.synopsis
-                ? (bubbleGame?.id ?? null)
-                : null
-            }
-            bubbleId={BUBBLE_ID}
-            onSelect={(index) => {
-              setTrying(false);
-              dispatch({ type: "select", index });
-            }}
-            onShowBubble={(id, el) => showBubble(`row:${id}`, el)}
-            onHideBubble={hideBubble}
-          />
+        <Board
+          pageClass={
+            ended
+              ? outcome === "closed"
+                ? "ended closed"
+                : "ended"
+              : undefined
+          }
+          sheet={sheet}
+        >
+          {outcome !== "open" && ended ? (
+            <DonePage
+              outcome={outcome}
+              day={state.day}
+              dayStreak={dayStreak}
+              finished={finishedCount}
+              ignored={total - finishedCount}
+              flip={phase !== "idle"}
+              onSeeToday={() => setShowToday(true)}
+            />
+          ) : (
+            <>
+              <h2 className="sr-only">{strings.aside.title}</h2>
+              <DayHead day={state.day} />
+              {list(false)}
+            </>
+          )}
           {pick && (
             <PickCard
               ref={cardRef}
@@ -336,13 +387,7 @@ export function RoutinePage() {
               above={bubble.above}
             />
           )}
-          <DayFooter
-            finished={finishedCount}
-            total={total}
-            dayStreak={dayStreak}
-            endedStreak={endedStreak}
-            offline={false}
-          />
+          {footer}
         </Board>
       </aside>
       <SidebarResizer

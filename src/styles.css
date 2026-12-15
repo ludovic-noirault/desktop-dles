@@ -139,6 +139,17 @@ button.primary {
     0 100%
   );
 }
+.page-slot {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+/* While a page tears off it slides up behind the stubs: the slot clips the top only. */
+.page-slot.tearing {
+  clip-path: inset(0 -24px -40px -24px);
+}
 .page {
   flex: 1;
   min-height: 0;
@@ -415,6 +426,290 @@ button.pick-name {
   margin: 4px 0 0;
   font-size: 14px;
   color: var(--muted);
+}
+/* The done page and the closed page: tomorrow's page, under the one that tore off. */
+.page.ended .day-number {
+  font-size: 64px;
+  line-height: 0.9;
+}
+.page.ended .day-head::after {
+  margin-top: 10px;
+}
+.done-body {
+  /* Shrinks and scrolls when the window is short: the pick and the footer stay in view. */
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  container-type: inline-size;
+  text-align: center;
+}
+.done-title {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.done-streak {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.done-unit {
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+}
+.done-line {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.see-today {
+  width: 100%;
+  margin-top: 14px;
+  border: 1.5px solid currentColor;
+  font-weight: 600;
+}
+/* A flip calendar numeral: the heaviest thing in the sidebar. */
+.flip {
+  position: relative;
+  display: inline-block;
+  perspective: 600px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  /* Three digits still fit the narrowest sidebar. */
+  font-size: min(130px, calc(100cqw / (var(--digits) * 0.55)));
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.flip-size {
+  display: block;
+  visibility: hidden;
+}
+.flip-layer {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  background: var(--paper);
+  backface-visibility: hidden;
+}
+.flip-layer.top {
+  clip-path: inset(0 0 50% 0);
+}
+.flip-layer.bottom {
+  clip-path: inset(50% 0 0 0);
+}
+.flip-layer.flap-out {
+  z-index: 2;
+  animation: flip-out 150ms ease-in 420ms both;
+}
+.flip-layer.flap-in {
+  z-index: 1;
+  animation: flip-in 150ms ease-out 570ms both;
+}
+@keyframes flip-out {
+  to {
+    transform: rotateX(-90deg);
+  }
+}
+@keyframes flip-in {
+  from {
+    transform: rotateX(90deg);
+  }
+}
+/* The closed page keeps the ragged edge the broken tear left, a still image under reduced motion too. */
+.page.closed {
+  padding-top: 28px;
+  clip-path: polygon(
+    0 8px,
+    5% 2px,
+    11% 11px,
+    16% 4px,
+    23% 12px,
+    29% 3px,
+    35% 9px,
+    42% 0,
+    48% 10px,
+    55% 5px,
+    61% 12px,
+    68% 2px,
+    75% 9px,
+    82% 4px,
+    89% 11px,
+    95% 3px,
+    100% 8px,
+    100% 100%,
+    0 100%
+  );
+}
+/* Today's page, lifting off. Same box as the page below, drawn over it. */
+.page.tear-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.page.tear-sheet.tearing {
+  animation: tear-off 560ms ease-out forwards;
+}
+.page.tear-sheet.broken-tearing {
+  transform-origin: 100% 0;
+  animation: tear-snag 700ms ease-out forwards;
+}
+@keyframes tear-off {
+  0% {
+    transform: none;
+    clip-path: polygon(
+      0 0,
+      9% 0,
+      18% 0,
+      27% 0,
+      36% 0,
+      45% 0,
+      54% 0,
+      63% 0,
+      72% 0,
+      81% 0,
+      90% 0,
+      100% 0,
+      100% 100%,
+      0 100%
+    );
+  }
+  25% {
+    transform: translateY(-2%) rotate(-0.8deg);
+    clip-path: polygon(
+      0 5px,
+      9% 0,
+      18% 6px,
+      27% 1px,
+      36% 7px,
+      45% 2px,
+      54% 6px,
+      63% 0,
+      72% 5px,
+      81% 1px,
+      90% 6px,
+      100% 2px,
+      100% 100%,
+      0 100%
+    );
+  }
+  100% {
+    transform: translateY(-105%) rotate(-3deg);
+    clip-path: polygon(
+      0 5px,
+      9% 0,
+      18% 6px,
+      27% 1px,
+      36% 7px,
+      45% 2px,
+      54% 6px,
+      63% 0,
+      72% 5px,
+      81% 1px,
+      90% 6px,
+      100% 2px,
+      100% 100%,
+      0 100%
+    );
+  }
+}
+/* Snags near the right corner, holds, then rips away crooked. */
+@keyframes tear-snag {
+  0% {
+    transform: none;
+    clip-path: polygon(
+      0 0,
+      9% 0,
+      18% 0,
+      27% 0,
+      36% 0,
+      45% 0,
+      54% 0,
+      63% 0,
+      72% 0,
+      81% 0,
+      90% 0,
+      100% 0,
+      100% 100%,
+      0 100%
+    );
+  }
+  15% {
+    transform: translateY(-3%) rotate(0.7deg);
+    clip-path: polygon(
+      0 0,
+      9% 0,
+      18% 0,
+      27% 2px,
+      36% 0,
+      45% 4px,
+      54% 0,
+      63% 6px,
+      72% 1px,
+      81% 9px,
+      90% 3px,
+      100% 12px,
+      100% 100%,
+      0 100%
+    );
+  }
+  40% {
+    transform: translateY(-3.5%) rotate(0.9deg);
+    clip-path: polygon(
+      0 0,
+      9% 0,
+      18% 0,
+      27% 2px,
+      36% 0,
+      45% 4px,
+      54% 0,
+      63% 6px,
+      72% 1px,
+      81% 9px,
+      90% 3px,
+      100% 12px,
+      100% 100%,
+      0 100%
+    );
+  }
+  100% {
+    transform: translateY(-110%) rotate(-8deg);
+    clip-path: polygon(
+      0 14px,
+      9% 3px,
+      18% 12px,
+      27% 4px,
+      36% 15px,
+      45% 6px,
+      54% 13px,
+      63% 2px,
+      72% 11px,
+      81% 5px,
+      90% 14px,
+      100% 12px,
+      100% 100%,
+      0 100%
+    );
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page.tear-sheet {
+    animation: none;
+  }
+  .flip-layer.flap-out {
+    display: none;
+  }
+  .flip-layer.flap-in {
+    animation: none;
+  }
 }
 .sr-only {
   position: absolute;

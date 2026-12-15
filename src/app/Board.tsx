@@ -7,7 +7,17 @@ import { useRoutine } from "./RoutineProvider";
 const STUB_COUNT = 12;
 
 /** The slate board that binds the window's left edge: the binding, the stubs of torn pages, then the page that hangs below. */
-export function Board({ children }: { children: ReactNode }) {
+export function Board({
+  children,
+  pageClass,
+  sheet,
+}: {
+  children: ReactNode;
+  // Extra classes of the page that hangs below the binding.
+  pageClass?: string;
+  // The page that just tore off, drawn over `children` while it leaves.
+  sheet?: ReactNode;
+}) {
   const { state } = useRoutine();
   return (
     <>
@@ -24,7 +34,12 @@ export function Board({ children }: { children: ReactNode }) {
           <i key={i} />
         ))}
       </div>
-      <div className="page">{children}</div>
+      <div className={sheet ? "page-slot tearing" : "page-slot"}>
+        <div className={pageClass ? `page ${pageClass}` : "page"}>
+          {children}
+        </div>
+        {sheet}
+      </div>
     </>
   );
 }
