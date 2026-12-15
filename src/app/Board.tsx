@@ -11,12 +11,15 @@ export function Board({
   children,
   pageClass,
   sheet,
+  stub,
 }: {
   children: ReactNode;
   // Extra classes of the page that hangs below the binding.
   pageClass?: string;
   // The page that just tore off, drawn over `children` while it leaves.
   sheet?: ReactNode;
+  // A broken tear leaves a ragged strip of today's paper under the binding.
+  stub?: boolean;
 }) {
   const { state } = useRoutine();
   return (
@@ -38,6 +41,7 @@ export function Board({
         <div className={pageClass ? `page ${pageClass}` : "page"}>
           {children}
         </div>
+        {stub && <div className="stub" aria-hidden="true" />}
         {sheet}
       </div>
     </>

@@ -1,5 +1,5 @@
-import { type CSSProperties, useState } from "react";
-import { nextDay } from "../../routine/day";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { dayParts, nextDay } from "../../routine/day";
 import { strings } from "../../strings";
 import { DayHead } from "./DayHead";
 
@@ -12,6 +12,8 @@ type Props = {
   ignored: number;
   // True when the page appears through the tear: the numeral then flips.
   flip: boolean;
+  // The list this page replaces held the focus: the title takes it.
+  takeFocus: boolean;
   onSeeToday(): void;
 };
 
@@ -23,16 +25,27 @@ export function DonePage({
   finished,
   ignored,
   flip,
+  takeFocus,
   onSeeToday,
 }: Props) {
   const [flips] = useState(flip);
+  const [takes] = useState(takeFocus);
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (takes) title.current?.focus();
+  }, [takes]);
+  const tomorrow = nextDay(day);
+  const { weekday, number, month } = dayParts(tomorrow);
   return (
     <>
-      <DayHead day={nextDay(day)} />
+      <DayHead day={tomorrow} />
+      <p className="sr-only">{strings.done.tomorrow(weekday, number, month)}</p>
       <div className="done-body">
         {outcome === "done" ? (
           <>
-            <h2 className="done-title">{strings.done.title}</h2>
+            <h2 className="done-title" ref={title} tabIndex={-1}>
+              {strings.done.title}
+            </h2>
             <p className="done-streak">
               <Flip value={dayStreak} from={dayStreak - 1} animate={flips} />
               <span className="done-unit">
@@ -43,7 +56,9 @@ export function DonePage({
           </>
         ) : (
           <>
-            <h2 className="done-title">{strings.closed.title}</h2>
+            <h2 className="done-title" ref={title} tabIndex={-1}>
+              {strings.closed.title}
+            </h2>
             <p className="done-line">{strings.closed.nothing}</p>
             {dayStreak >= 1 && (
               <p className="done-line">

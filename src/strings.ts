@@ -27,6 +27,8 @@ export const strings = {
     tally: (finished: number, ignored: number) =>
       `${finished} finished · ${ignored} ignored`,
     seeToday: "See today's list",
+    tomorrow: (weekday: string, number: number, month: string) =>
+      `Tomorrow, ${weekday} ${number} ${month}`,
   },
   closed: {
     title: "Day closed",

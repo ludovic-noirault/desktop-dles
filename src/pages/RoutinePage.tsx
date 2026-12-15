@@ -75,6 +75,12 @@ export function RoutinePage() {
   const headerAnother = useRefocus(pickBusy);
   const outcome = dayOutcome(state);
   const { phase, showToday, setShowToday } = useTear(outcome);
+  const ended = !showToday && outcome !== "open";
+  const asideRef = useRef<HTMLElement>(null);
+  // Whether the focus sits in the sidebar: a removed list row fires no blur,
+  // so the last answer stands until the focus really leaves.
+  const sidebarFocus = useRef(false);
+  const focusRowNext = useRef(false);
   const orderRef = useRef(state.order);
   orderRef.current = state.order;
   const game = state.order[state.current];
@@ -83,6 +89,20 @@ export function RoutinePage() {
   const finishedCount = state.order.filter(
     (g) => state.statuses.get(g.id) === "finished",
   ).length;
+
+  // "See today's list" brings the list back: the focus goes to the selected row.
+  useEffect(() => {
+    if (ended || !focusRowNext.current) return;
+    focusRowNext.current = false;
+    const rows = asideRef.current?.querySelectorAll<HTMLButtonElement>(
+      ".game-list li > button",
+    );
+    (
+      asideRef.current?.querySelector<HTMLButtonElement>(
+        '.game-list [aria-current="true"]',
+      ) ?? rows?.[0]
+    )?.focus();
+  }, [ended]);
 
   // A pick that vanishes (added, day change, hidden) or is replaced ends its
   // trial: `game-0` is closed so a later pick never reuses the old page.
@@ -284,7 +304,6 @@ export function RoutinePage() {
   const hideBubble = () => setBubble(null);
 
   const width = clampSidebarWidth(draftWidth ?? sidebarWidth, windowWidth);
-  const ended = !showToday && outcome !== "open";
   const select = (index: number) => {
     setTrying(false);
     setShowToday(true);
@@ -329,7 +348,18 @@ export function RoutinePage() {
 
   return (
     <div className="routine">
-      <aside style={{ width }}>
+      <aside
+        ref={asideRef}
+        style={{ width }}
+        onFocusCapture={() => {
+          sidebarFocus.current = true;
+        }}
+        onBlurCapture={(e) => {
+          sidebarFocus.current =
+            e.relatedTarget instanceof Node &&
+            e.currentTarget.contains(e.relatedTarget);
+        }}
+      >
         <Board
           pageClass={
             ended
@@ -339,6 +369,7 @@ export function RoutinePage() {
               : undefined
           }
           sheet={sheet}
+          stub={ended && outcome === "closed"}
         >
           {outcome !== "open" && ended ? (
             <DonePage
@@ -348,7 +379,11 @@ export function RoutinePage() {
               finished={finishedCount}
               ignored={total - finishedCount}
               flip={phase !== "idle"}
-              onSeeToday={() => setShowToday(true)}
+              takeFocus={sidebarFocus.current}
+              onSeeToday={() => {
+                focusRowNext.current = true;
+                setShowToday(true);
+              }}
             />
           ) : (
             <>
