@@ -1,0 +1,38 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { contrastRatio, readTokens } from "./contrast";
+
+const TEXT_PAIRS = [
+  // at least 4.5
+  ["--ink", "--paper"],
+  ["--muted", "--paper"],
+  ["--red", "--paper"],
+  ["--error", "--paper"],
+  ["--plate-ink", "--plate"],
+  ["--plate-muted", "--plate"],
+  ["--board-ink", "--board"],
+  ["--on-red", "--red"],
+] as const;
+const UI_PAIRS = [
+  // at least 3
+  ["--focus", "--paper"],
+  ["--rule", "--paper"],
+] as const;
+
+const tokens = readTokens(readFileSync("src/tokens.css", "utf8"));
+
+describe("contrastRatio", () => {
+  it("is 21 for black on white", () => {
+    expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 2);
+  });
+});
+
+describe.each(["light", "dark"] as const)("%s scheme", (scheme) => {
+  const values = tokens[scheme];
+  it.each(TEXT_PAIRS)("%s on %s reaches 4.5", (fg, bg) => {
+    expect(contrastRatio(values[fg], values[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+  it.each(UI_PAIRS)("%s on %s reaches 3", (fg, bg) => {
+    expect(contrastRatio(values[fg], values[bg])).toBeGreaterThanOrEqual(3);
+  });
+});

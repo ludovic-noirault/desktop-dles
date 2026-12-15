@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import { RoutineProvider } from "./app/RoutineProvider";
 import { router } from "./router";
 import { StartupGate } from "./startup/StartupGate";
+import "./tokens.css";
+import "./fonts.css";
 import "./styles.css";
 
 // Without this, a file dropped outside a drop zone navigates the webview to it. It lives here,

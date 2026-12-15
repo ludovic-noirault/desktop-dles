@@ -1,0 +1,42 @@
+/* Page-a-day tear-off calendar: newsprint paper, black ink, calendar red, a slate board.
+   Every colour of the app lives here. src/theme/contrast.test.ts checks the pairs. */
+:root {
+  color-scheme: light dark;
+  --paper: #fbfaf7;
+  --ink: #141414;
+  --muted: #5c6065;
+  --rule: #8b8f94;
+  --board: #56687a;
+  --board-deep: #3f4f5f;
+  --board-ink: #ffffff;
+  --red: #d42a1f;
+  --on-red: #ffffff;
+  --error: #b3261e;
+  /* The inked row that marks the current game. */
+  --plate: #141414;
+  --plate-ink: #fbfaf7;
+  --plate-muted: #c7c7c7;
+  --focus: #2459d6;
+  --font-text: "Barlow", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  /* The red lightens here: #d42a1f reaches only 3.4:1 on charcoal, below the 4.5 text bar. */
+  :root {
+    --paper: #1b1c1e;
+    --ink: #ecebe6;
+    --muted: #a4a7ab;
+    --rule: #6f7377;
+    --board: #36424f;
+    --board-deep: #262f39;
+    --board-ink: #f4f3ef;
+    --red: #f2574b;
+    --on-red: #141414;
+    --error: #ff8a80;
+    --plate: #ecebe6;
+    --plate-ink: #141414;
+    --plate-muted: #4a4d52;
+    --focus: #7aa2ff;
+  }
+}
