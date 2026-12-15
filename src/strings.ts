@@ -42,6 +42,8 @@ export const strings = {
     source: "From dles.gg",
     trying: "Pick of the day",
     tryLabel: (name: string) => `Try ${name}`,
+    unavailable: "dles.gg didn't answer",
+    retry: "Retry",
   },
   routine: {
     finished: "Finished",
@@ -50,8 +52,10 @@ export const strings = {
     reloadUnblocked: "Reload without ad blocking",
     position: (n: number, total: number) => `Game ${n} of ${total}`,
     reloadOptions: "More reload options",
-    empty: "No games yet. Add some in Settings.",
-    emptyLink: "Settings",
+    empty: "No games yet",
+    addGame: "Add a game",
+    importList: "Import a list…",
+    welcome: "Try the pick of the day, or add your own games in Settings.",
   },
   settings: {
     back: "Back to routine",

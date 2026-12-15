@@ -376,9 +376,86 @@ button.pick-name {
   font-size: 0.8rem;
   color: var(--muted);
 }
+.pick-face {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  transform-origin: 50% 0;
+}
+/* "Another one": the new pick drops in from the top edge, like the next page of a pad. */
+.pick-face.turn {
+  animation: pick-turn 240ms ease-out;
+}
+@keyframes pick-turn {
+  from {
+    transform: perspective(400px) rotateX(-70deg);
+  }
+  to {
+    transform: perspective(400px) rotateX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pick-face.turn {
+    animation: none;
+  }
+}
+.pick-error {
+  grid-column: 1 / -1;
+  margin: 0 0 0.4rem;
+  color: var(--error);
+  font-weight: 600;
+}
+.pick-retry {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 4px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.empty-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 0 4px;
+}
+.empty-list p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.empty-list a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+.welcome {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+}
 .pick-actions {
   grid-column: 2;
-  grid-row: 2 / span 2;
+  grid-row: 2;
   display: flex;
   gap: 0.35rem;
 }

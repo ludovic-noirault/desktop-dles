@@ -6,7 +6,7 @@ import { SidebarResizer } from "../app/SidebarResizer";
 import { clampSidebarWidth } from "../app/sidebarWidth";
 import { useMenuCommands } from "../app/useMenuCommands";
 import { gameUrlKey } from "../dles/catalog";
-import { PickCard } from "../dles/PickCard";
+import { PickCard, PickUnavailable } from "../dles/PickCard";
 import { indexOfGame } from "../dles/pick";
 import { SynopsisBubble } from "../dles/SynopsisBubble";
 import { useDailyPick } from "../dles/useDailyPick";
@@ -54,7 +54,15 @@ export function RoutinePage() {
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
   const panelRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLElement>(null);
-  const { pick, info, busy: pickBusy, add, another } = useDailyPick();
+  const {
+    pick,
+    info,
+    busy: pickBusy,
+    failed: pickFailed,
+    add,
+    another,
+    retry,
+  } = useDailyPick();
   // Which synopsis bubble shows: a routine row, the pick card, or none.
   const [bubble, setBubble] = useState<{
     key: string;
@@ -84,6 +92,8 @@ export function RoutinePage() {
   const orderRef = useRef(state.order);
   orderRef.current = state.order;
   const game = state.order[state.current];
+  // Without a game and without a trial the panel holds the welcome, not a webview.
+  const hasPanel = game !== undefined || showTrial;
   const total = state.order.length;
   const currentStatus = game ? state.statuses.get(game.id) : undefined;
   const finishedCount = state.order.filter(
@@ -147,6 +157,7 @@ export function RoutinePage() {
 
   // Separate from the effect above so switching games does not hide first.
   // gameViews runs commands in call order, so under StrictMode the last show wins.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the panel div only exists while `hasPanel`, so the observer must be re-attached when it appears
   useEffect(() => {
     const panel = panelRef.current;
     if (!panel) return;
@@ -186,7 +197,7 @@ export function RoutinePage() {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [hasPanel]);
 
   // A row near the bottom of the list would push its bubble out of the
   // page (the positioned `.page`): flip it above the row once its
@@ -265,15 +276,6 @@ export function RoutinePage() {
       });
   };
 
-  if (!game) {
-    return (
-      <main className="empty">
-        <p>{strings.routine.empty}</p>
-        <Link to="/settings">{strings.routine.emptyLink}</Link>
-      </main>
-    );
-  }
-
   // The pick keeps the synopsis it was stored with; routine rows use the cache.
   const bubbleGame = bubble?.key.startsWith("row:")
     ? state.order.find((g) => `row:${g.id}` === bubble.key)
@@ -336,6 +338,13 @@ export function RoutinePage() {
       onHideBubble={hideBubble}
     />
   );
+  const emptyList = (
+    <div className="empty-list">
+      <p>{strings.routine.empty}</p>
+      <Link to="/settings">{strings.routine.addGame}</Link>
+      <Link to="/settings">{strings.routine.importList}</Link>
+    </div>
+  );
   // Today's page, still in its last state, lifting off while tomorrow's shows.
   const sheet =
     phase === "idle" ? undefined : (
@@ -389,7 +398,7 @@ export function RoutinePage() {
             <>
               <h2 className="sr-only">{strings.aside.title}</h2>
               <DayHead day={state.day} />
-              {list(false)}
+              {total === 0 ? emptyList : list(false)}
             </>
           )}
           {pick && (
@@ -412,6 +421,7 @@ export function RoutinePage() {
               onFocusOut={hideBubble}
             />
           )}
+          {!pick && pickFailed && <PickUnavailable onRetry={retry} />}
           {bubble && bubbleText?.synopsis && (
             <SynopsisBubble
               ref={bubbleRef}
@@ -451,7 +461,7 @@ export function RoutinePage() {
             }}
             onAdd={addPick}
           />
-        ) : (
+        ) : game ? (
           <PanelHeader
             kind="game"
             name={game.name}
@@ -472,8 +482,12 @@ export function RoutinePage() {
               answer("finished").catch(console.error);
             }}
           />
+        ) : null}
+        {hasPanel ? (
+          <div className="panel" ref={panelRef} />
+        ) : (
+          <p className="welcome">{strings.routine.welcome}</p>
         )}
-        <div className="panel" ref={panelRef} />
       </main>
     </div>
   );

@@ -1,5 +1,5 @@
 import { Plus, Shuffle, Sparkles } from "lucide-react";
-import type { Ref } from "react";
+import { type Ref, useState } from "react";
 import { IconButton } from "../app/IconButton";
 import type { StoredPick } from "../storage/pickRepo";
 import { strings } from "../strings";
@@ -18,6 +18,24 @@ type Props = {
   onFocusOut(): void;
 };
 
+// dles.gg did not answer: the card says so and offers another try.
+export function PickUnavailable({ onRetry }: { onRetry(): void }) {
+  return (
+    <section className="pick-card unavailable">
+      <p className="pick-label">
+        <Sparkles aria-hidden="true" size={14} />
+        {strings.pick.title}
+      </p>
+      <p className="pick-error" role="status">
+        {strings.pick.unavailable}
+      </p>
+      <button type="button" className="pick-retry" onClick={onRetry}>
+        {strings.pick.retry}
+      </button>
+    </section>
+  );
+}
+
 export function PickCard({
   ref,
   pick,
@@ -31,6 +49,8 @@ export function PickCard({
   onFocusOut,
 }: Props) {
   const another = useRefocus(busy);
+  // The page turns only after "Another one", not when the card first shows.
+  const [turned, setTurned] = useState(false);
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: hover and focus-within only toggle a tooltip, the card has no action of its own
@@ -46,16 +66,20 @@ export function PickCard({
         <Sparkles aria-hidden="true" size={14} />
         {strings.pick.title}
       </p>
-      <button
-        type="button"
-        className="pick-name"
-        aria-label={strings.pick.tryLabel(pick.name)}
-        aria-pressed={trying}
-        onClick={onTry}
-      >
-        {pick.name}
-      </button>
-      {pick.category && <span className="pick-category">{pick.category}</span>}
+      <div key={pick.slug} className={turned ? "pick-face turn" : "pick-face"}>
+        <button
+          type="button"
+          className="pick-name"
+          aria-label={strings.pick.tryLabel(pick.name)}
+          aria-pressed={trying}
+          onClick={onTry}
+        >
+          {pick.name}
+        </button>
+        {pick.category && (
+          <span className="pick-category">{pick.category}</span>
+        )}
+      </div>
       <div className="pick-actions">
         <IconButton
           label={strings.pick.add}
@@ -75,6 +99,7 @@ export function PickCard({
           aria-describedby={describedBy}
           onClick={(e) => {
             another.mark(e);
+            setTurned(true);
             onAnother();
           }}
         />

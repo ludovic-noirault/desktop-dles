@@ -1,10 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { getDb, useRoutine } from "../app/RoutineProvider";
 import type { StoredPick } from "../storage/pickRepo";
 import type { GameInfo } from "./catalog";
 import { fetchCatalogHtml, fetchGamePageHtml } from "./client";
 import { createDailyPick } from "./dailyPick";
 import { visiblePick, withPickInfo } from "./pick";
+import { pickLoadReducer } from "./pickLoad";
 
 // One instance per app session: it owns the per-day catalog cache and the
 // page request queue. Lazy because the database opens asynchronously.
@@ -33,29 +41,39 @@ export function useDailyPick() {
   dayRef.current = day;
   // Set synchronously before any await so two clicks in one frame run once.
   const busyRef = useRef(false);
-  const hasRoutine = games.length > 0;
+  const [load, loadEvent] = useReducer(pickLoadReducer, {
+    busy: false,
+    failed: false,
+  });
+  // Bumped by retry: the load effect reruns for the same day.
+  const [attempt, setAttempt] = useState(0);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` only reruns the load (Retry)
   useEffect(() => {
     // Yesterday's pick must not show while today's loads.
     setStored(null);
-    // The pick is for people who already have a routine.
-    if (!hasRoutine) return;
     let cancelled = false;
+    loadEvent("start");
     (async () => {
       const api = await dailyPick();
       const loaded = await api.load(day, gamesRef.current);
       if (cancelled) return;
+      // A null pick means the catalog could not be reached.
+      loadEvent(loaded ? "loaded" : "error");
       setStored(loaded);
       setInfo((prev) => withPickInfo(prev, loaded));
       const filled = await api.fillSynopses(gamesRef.current, day);
       if (!cancelled) {
         setInfo((prev) => withPickInfo(new Map([...prev, ...filled]), loaded));
       }
-    })().catch(console.error);
+    })().catch((error) => {
+      console.error(error);
+      if (!cancelled) loadEvent("error");
+    });
     return () => {
       cancelled = true;
     };
-  }, [day, hasRoutine]);
+  }, [day, attempt]);
 
   // Runs one card action; both share the guard and the busy flag. Resolves to
   // whether the action ran (false when another one was already running).
@@ -99,5 +117,6 @@ export function useDailyPick() {
     () => visiblePick(stored?.day === day ? stored : null, games),
     [stored, day, games],
   );
-  return { pick, info, busy, add, another };
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  return { pick, info, busy, failed: load.failed, add, another, retry };
 }

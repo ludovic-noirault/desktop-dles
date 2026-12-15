@@ -276,3 +276,8 @@ describe("fillSynopses", () => {
     expect(fetchGamePage).toHaveBeenCalledTimes(1);
   });
 });
+
+test("load draws a pick for an empty routine", async () => {
+  const { dles } = setup();
+  expect(await dles.load(day, [])).toMatchObject({ slug: "wordle" });
+});
