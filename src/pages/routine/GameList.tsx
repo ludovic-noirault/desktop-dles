@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, KeyboardEvent } from "react";
 import type { DayStatus, Game } from "../../routine/types";
 import { strings } from "../../strings";
 
@@ -29,10 +29,25 @@ export function GameList({
   onShowBubble,
   onHideBubble,
 }: Props) {
+  // Up and Down walk the row buttons, clamped at the ends. Enter is the
+  // button's own click.
+  const walk = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    const rows = Array.from(
+      e.currentTarget.querySelectorAll<HTMLButtonElement>("li > button"),
+    );
+    const at = rows.indexOf(document.activeElement as HTMLButtonElement);
+    if (at === -1) return;
+    e.preventDefault();
+    const next = e.key === "ArrowUp" ? at - 1 : at + 1;
+    rows[Math.min(rows.length - 1, Math.max(0, next))].focus();
+  };
+
   return (
     // The bubble lives in `.page`, not in this scroller: it cannot follow a
     // scrolling row, so scrolling dismisses it.
-    <div className="game-scroll" onScroll={onHideBubble}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: the keys come from the row buttons and bubble here
+    <div className="game-scroll" onScroll={onHideBubble} onKeyDown={walk}>
       <div className="game-list" style={{ "--i": current } as CSSProperties}>
         <div className="plate" aria-hidden="true" hidden={trying} />
         <ol>
