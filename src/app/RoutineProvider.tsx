@@ -14,6 +14,7 @@ import { dayKey, msUntilNextMidnight } from "../routine/day";
 import { initRoutine, routineReducer, toggleAnswer } from "../routine/routine";
 import {
   dayStreak as computeDayStreak,
+  endedStreak as computeEndedStreak,
   gameStreak,
   statusesOn,
 } from "../routine/streaks";
@@ -83,6 +84,7 @@ type RoutineContextValue = {
   busy: boolean;
   gameStreaks: ReadonlyMap<number, number>;
   dayStreak: number;
+  endedStreak: number;
   sidebarWidth: number;
   saveSidebarWidth(width: number): Promise<void>;
 };
@@ -242,6 +244,10 @@ function Loaded({ loaded, children }: { loaded: Loaded; children: ReactNode }) {
     () => computeDayStreak(lifetimes, rows, state.day),
     [lifetimes, rows, state.day],
   );
+  const endedStreak = useMemo(
+    () => computeEndedStreak(lifetimes, rows, state.day),
+    [lifetimes, rows, state.day],
+  );
 
   return (
     <RoutineContext.Provider
@@ -255,6 +261,7 @@ function Loaded({ loaded, children }: { loaded: Loaded; children: ReactNode }) {
         busy,
         gameStreaks,
         dayStreak,
+        endedStreak,
         sidebarWidth,
         saveSidebarWidth,
       }}

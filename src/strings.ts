@@ -4,10 +4,12 @@ export const strings = {
   aside: {
     title: "Today",
     counter: (finished: number, total: number) =>
-      `${finished}/${total} finished today`,
+      `${finished} of ${total} finished`,
     done: "Routine done",
     dayStreak: (n: number) => `Routine streak ${n} ${n === 1 ? "day" : "days"}`,
     gameStreak: (n: number) => `${n}-day streak`,
+    gameStreakShort: (n: number) => `${n} d`,
+    newStreak: (n: number) => `New streak · the last one ran ${n} days`,
     resize: "Resize the game list",
     status: { todo: "To do", finished: "Finished", ignored: "Ignored" },
   },

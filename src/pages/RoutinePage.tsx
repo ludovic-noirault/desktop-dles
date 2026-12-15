@@ -1,9 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import {
   Check,
-  Circle,
-  CircleCheck,
-  CircleMinus,
   Plus,
   RotateCw,
   ShieldOff,
@@ -31,15 +28,10 @@ import {
   setGameBounds,
   showGame,
 } from "../games/gameViews";
-import { isRoutineDone } from "../routine/routine";
-import type { DayStatus } from "../routine/types";
 import { strings } from "../strings";
-
-const STATE_ICON = {
-  todo: Circle,
-  finished: CircleCheck,
-  ignored: CircleMinus,
-} as const;
+import { DayFooter } from "./routine/DayFooter";
+import { DayHead } from "./routine/DayHead";
+import { GameList } from "./routine/GameList";
 
 const BUBBLE_ID = "synopsis-bubble";
 
@@ -56,6 +48,7 @@ export function RoutinePage() {
     busy,
     gameStreaks,
     dayStreak,
+    endedStreak,
     sidebarWidth,
     saveSidebarWidth,
   } = useRoutine();
@@ -257,55 +250,27 @@ export function RoutinePage() {
     <div className="routine">
       <aside style={{ width }}>
         <Board>
-          <h2>{strings.aside.title}</h2>
-          <ol>
-            {state.order.map((g, i) => {
-              const status: DayStatus | "todo" =
-                state.statuses.get(g.id) ?? "todo";
-              const StateIcon = STATE_ICON[status];
-              const streak = gameStreaks.get(g.id) ?? 0;
-              return (
-                <li key={g.id}>
-                  <button
-                    type="button"
-                    className={status}
-                    aria-current={
-                      !showTrial && i === state.current ? "true" : undefined
-                    }
-                    aria-describedby={
-                      bubble?.key === `row:${g.id}` && bubbleText?.synopsis
-                        ? BUBBLE_ID
-                        : undefined
-                    }
-                    onMouseEnter={(e) =>
-                      showBubble(`row:${g.id}`, e.currentTarget)
-                    }
-                    onFocus={(e) => showBubble(`row:${g.id}`, e.currentTarget)}
-                    onMouseLeave={hideBubble}
-                    onBlur={hideBubble}
-                    onClick={() => {
-                      setTrying(false);
-                      dispatch({ type: "select", index: i });
-                    }}
-                  >
-                    <span className="icon" aria-hidden="true">
-                      <StateIcon size={16} />
-                    </span>
-                    <span className="sr-only">
-                      {strings.aside.status[status]}:{" "}
-                    </span>
-                    <span className="name">{g.name}</span>
-                    <span className="streak" aria-hidden="true">
-                      {streak}
-                    </span>
-                    <span className="sr-only">
-                      {strings.aside.gameStreak(streak)}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+          <h2 className="sr-only">{strings.aside.title}</h2>
+          <DayHead day={state.day} />
+          <GameList
+            order={state.order}
+            statuses={state.statuses}
+            current={state.current}
+            trying={showTrial}
+            streaks={gameStreaks}
+            describedId={
+              bubble?.key.startsWith("row:") && bubbleText?.synopsis
+                ? (bubbleGame?.id ?? null)
+                : null
+            }
+            bubbleId={BUBBLE_ID}
+            onSelect={(index) => {
+              setTrying(false);
+              dispatch({ type: "select", index });
+            }}
+            onShowBubble={(id, el) => showBubble(`row:${id}`, el)}
+            onHideBubble={hideBubble}
+          />
           {pick && (
             <PickCard
               ref={cardRef}
@@ -336,14 +301,13 @@ export function RoutinePage() {
               above={bubble.above}
             />
           )}
-          <footer>
-            <p className="aside-note">
-              {isRoutineDone(state)
-                ? strings.aside.done
-                : strings.aside.counter(finishedCount, total)}
-            </p>
-            <p className="aside-note">{strings.aside.dayStreak(dayStreak)}</p>
-          </footer>
+          <DayFooter
+            finished={finishedCount}
+            total={total}
+            dayStreak={dayStreak}
+            endedStreak={endedStreak}
+            offline={false}
+          />
         </Board>
       </aside>
       <SidebarResizer
