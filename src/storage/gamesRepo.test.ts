@@ -9,6 +9,7 @@ import {
   getSidebarWidth,
   listGames,
   removeGame,
+  restoreGame,
   saveOrder,
   setShuffle,
   setSidebarWidth,
@@ -58,6 +59,56 @@ test("removeGame hides the game, renumbers, and keeps its history", async () => 
   ]);
   const lifetime = (await listLifetimes(db)).find((l) => l.id === first.id);
   expect(lifetime?.removedDay).toBe("2026-11-05");
+});
+
+test("restoreGame puts the game back at its index", async () => {
+  const [, second] = await listGames(db);
+  await removeGame(db, second.id, "2026-11-05");
+  await restoreGame(db, second.id);
+  const games = await listGames(db);
+  expect(games.map((x) => x.name)).toEqual([
+    "Wordle",
+    "Scrandle",
+    "Videogamedle",
+    "Farflung",
+  ]);
+  expect(games.map((x) => x.position)).toEqual([0, 1, 2, 3]);
+});
+
+test("restore after an add puts the game back at its index", async () => {
+  const [, second] = await listGames(db);
+  await removeGame(db, second.id, "2026-11-05");
+  await addGame(db, "Globle", "https://globle-game.com", "2026-11-05");
+  await restoreGame(db, second.id);
+  expect((await listGames(db)).map((x) => x.name)).toEqual([
+    "Wordle",
+    "Scrandle",
+    "Videogamedle",
+    "Farflung",
+    "Globle",
+  ]);
+});
+
+test("restore appends when its old index is past the end", async () => {
+  const [, , third, fourth] = await listGames(db);
+  await removeGame(db, fourth.id, "2026-11-05");
+  await removeGame(db, third.id, "2026-11-05");
+  await restoreGame(db, fourth.id);
+  const games = await listGames(db);
+  expect(games.map((x) => x.name)).toEqual(["Wordle", "Scrandle", "Farflung"]);
+  expect(games.map((x) => x.position)).toEqual([0, 1, 2]);
+});
+
+test("restore keeps history and clears the removal", async () => {
+  const [first] = await listGames(db);
+  await setDayStatus(db, first.id, "2026-11-04", "finished");
+  await removeGame(db, first.id, "2026-11-05");
+  await restoreGame(db, first.id);
+  expect(await listDayRows(db)).toEqual([
+    { gameId: first.id, day: "2026-11-04", status: "finished" },
+  ]);
+  const lifetime = (await listLifetimes(db)).find((l) => l.id === first.id);
+  expect(lifetime?.removedDay).toBeNull();
 });
 
 test("addGame after a removal takes the next free position", async () => {
