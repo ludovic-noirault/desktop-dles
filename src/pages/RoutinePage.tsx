@@ -73,7 +73,6 @@ export function RoutinePage() {
     // Top of the anchor, where the bubble goes once flipped above it.
     anchorTop: number;
   } | null>(null);
-  const asideRef = useRef<HTMLElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
   // Trying shows the pick in its own webview without touching the routine.
   const [trying, setTrying] = useState(false);
@@ -178,12 +177,14 @@ export function RoutinePage() {
   }, []);
 
   // A row near the bottom of a scrolled list would push its bubble out of the
-  // aside: flip it above the row once its real height is known.
+  // page (the scrolling, positioned `.page`): flip it above the row once its
+  // real height is known.
   useLayoutEffect(() => {
-    const aside = asideRef.current;
     const el = bubbleRef.current;
-    if (!bubble || bubble.above || !aside || !el) return;
-    if (el.offsetTop + el.offsetHeight > aside.scrollTop + aside.clientHeight) {
+    const page = el?.offsetParent;
+    if (!bubble || bubble.above || !el || !(page instanceof HTMLElement))
+      return;
+    if (el.offsetTop + el.offsetHeight > page.scrollTop + page.clientHeight) {
       setBubble({ ...bubble, above: true, top: bubble.anchorTop });
     }
   }, [bubble]);
@@ -239,7 +240,7 @@ export function RoutinePage() {
         }
     : null;
 
-  // offsetTop is relative to the aside (its positioned ancestor), so the
+  // offsetTop is relative to `.page` (its positioned ancestor), so the
   // bubble follows the row when the list scrolls.
   const showBubble = (key: string, el: HTMLElement, above = false) =>
     setBubble({
@@ -254,7 +255,7 @@ export function RoutinePage() {
 
   return (
     <div className="routine">
-      <aside ref={asideRef} style={{ width }}>
+      <aside style={{ width }}>
         <Board>
           <h2>{strings.aside.title}</h2>
           <ol>
