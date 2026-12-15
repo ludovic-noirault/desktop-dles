@@ -205,6 +205,7 @@ button.primary {
 .game-list {
   --row: 38px;
   position: relative;
+  isolation: isolate;
   font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
@@ -219,6 +220,7 @@ button.primary {
   top: 0;
   left: -10px;
   right: -10px;
+  z-index: -1;
   height: var(--row);
   border-radius: 4px;
   background: var(--plate);
@@ -233,7 +235,6 @@ button.primary {
   border-bottom: 1px solid var(--rule);
 }
 .game-list li button {
-  position: relative;
   width: 100%;
   height: 100%;
   display: grid;

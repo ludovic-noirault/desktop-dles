@@ -37,7 +37,7 @@ const BUBBLE_ID = "synopsis-bubble";
 
 function boundsOf(el: HTMLElement): PanelBounds {
   const { x, y, width, height } = el.getBoundingClientRect();
-  return { x, y, width, height };
+  return { x, y, width, height, viewportHeight: window.innerHeight };
 }
 
 export function RoutinePage() {
@@ -233,15 +233,22 @@ export function RoutinePage() {
         }
     : null;
 
-  // offsetTop is relative to `.page` (its positioned ancestor), so the
-  // bubble follows the row when the list scrolls.
-  const showBubble = (key: string, el: HTMLElement, above = false) =>
+  // The bubble is positioned inside `.page`, which scrolls: measure the anchor
+  // against it, not against whichever ancestor happens to be positioned.
+  const showBubble = (key: string, el: HTMLElement, above = false) => {
+    const page = el.closest(".page");
+    if (!(page instanceof HTMLElement)) return;
+    const anchorTop =
+      el.getBoundingClientRect().top -
+      page.getBoundingClientRect().top +
+      page.scrollTop;
     setBubble({
       key,
-      top: above ? el.offsetTop : el.offsetTop + el.offsetHeight,
+      top: above ? anchorTop : anchorTop + el.offsetHeight,
       above,
-      anchorTop: el.offsetTop,
+      anchorTop,
     });
+  };
   const hideBubble = () => setBubble(null);
 
   const width = clampSidebarWidth(draftWidth ?? sidebarWidth, windowWidth);

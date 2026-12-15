@@ -22,9 +22,27 @@ pub struct PanelBounds {
     y: f64,
     width: f64,
     height: f64,
+    // Height of the page's own viewport (`window.innerHeight`), to find how far the
+    // window's content view extends above it.
+    #[serde(rename = "viewportHeight")]
+    viewport_height: f64,
 }
 
 impl PanelBounds {
+    // The panel's coordinates are relative to the page, but child webviews are placed
+    // from the top of the content view. When the title bar overlaps that view the page
+    // gets a safe-area inset, so the game must be pushed down by the same amount.
+    fn with_inset(mut self, app: &AppHandle) -> Self {
+        let ui_height = app.get_webview("ui").and_then(|ui| {
+            let scale = ui.window().scale_factor().ok()?;
+            Some(ui.size().ok()?.to_logical::<f64>(scale).height)
+        });
+        if let Some(ui_height) = ui_height {
+            self.y += viewport_inset(ui_height, self.viewport_height);
+        }
+        self
+    }
+
     fn position(&self) -> LogicalPosition<f64> {
         LogicalPosition::new(self.x, self.y)
     }
@@ -39,6 +57,11 @@ impl PanelBounds {
             size: Size::Logical(self.size()),
         }
     }
+}
+
+/// How far the `ui` webview's frame reaches above the page it displays.
+fn viewport_inset(ui_height: f64, viewport_height: f64) -> f64 {
+    (ui_height - viewport_height).max(0.0)
 }
 
 fn game_label(id: i64) -> String {
@@ -80,6 +103,7 @@ pub async fn show_game(
     bounds: PanelBounds,
 ) -> Result<(), String> {
     let _guard = VIEWS.lock().map_err(|e| e.to_string())?;
+    let bounds = bounds.with_inset(&app);
     let url = parse_game_url(&url)?;
     let label = game_label(id);
     if let Some(webview) = app.get_webview(&label) {
@@ -120,6 +144,7 @@ pub async fn show_game(
 #[tauri::command]
 pub async fn set_game_bounds(app: AppHandle, bounds: PanelBounds) -> Result<(), String> {
     let _guard = VIEWS.lock().map_err(|e| e.to_string())?;
+    let bounds = bounds.with_inset(&app);
     for webview in game_webviews(&app) {
         webview
             .set_bounds(bounds.rect())
@@ -177,6 +202,13 @@ pub async fn close_game(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn inset_is_the_part_of_the_frame_above_the_page() {
+        assert_eq!(viewport_inset(800.0, 768.0), 32.0);
+        assert_eq!(viewport_inset(800.0, 800.0), 0.0);
+        assert_eq!(viewport_inset(768.0, 800.0), 0.0);
+    }
 
     #[test]
     fn game_label_is_prefixed() {
