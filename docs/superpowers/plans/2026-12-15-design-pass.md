@@ -354,4 +354,25 @@ const UI_PAIRS = [["--focus", "--paper"], ["--rule", "--paper"]]; // at least 3
   - [ ] Remove then Undo in Settings; the edit row keeps its layout.
   - [ ] Pick failure and Retry; offline line; load error Retry (database file made unreadable on the scratch copy).
   - [ ] Splash, offline page, update offer, dialogs and the Dock icon in the new world.
+  - [ ] Settings › Appearance: Light and Dark each override the system, System follows it again, the choice survives a relaunch, and a game page that has a dark mode follows.
 - [ ] **Step 3: Run the gates once more, commit** `docs: record the design pass check and design system`, then `/reviewee` and `open-pr`.
+
+### Task 17: Theme choice (call 24)
+
+Added on 2026-12-15 at Ludo's request. Runs before Task 16 step 1, so `DESIGN.md` records it.
+
+**Files:**
+- Create: `src-tauri/src/theme.rs`, `src/app/theme.ts`, `src/pages/settings/ThemeChoice.tsx`
+- Modify: `src-tauri/src/lib.rs`, `src/storage/gamesRepo.ts`, `src/app/RoutineProvider.tsx` (where `getSidebarWidth` runs at launch), `src/pages/SettingsPage.tsx`, `src/strings.ts`, `src/styles.css`
+- Test: `src/storage/gamesRepo.test.ts`, the Rust unit test in `theme.rs`
+
+**Interfaces:**
+- Produces: `type ThemeChoice = "system" | "light" | "dark"`; `getThemeChoice(db): Promise<ThemeChoice>` and `setThemeChoice(db, choice): Promise<void>` in `gamesRepo.ts`, next to `getSidebarWidth`, key `theme` in `settings`, missing or unknown value reads as `"system"`; `applyTheme(choice): Promise<void>` in `src/app/theme.ts`, invoking the Rust command `set_theme` with `null` for `"system"`.
+- Rust: `#[tauri::command] fn set_theme(window: tauri::Window, theme: Option<String>) -> Result<(), String>` calling `Window::set_theme(Option<Theme>)` (tauri 2.12.5, `src/window/mod.rs:1996`); a pure `parse_theme(Option<&str>) -> Result<Option<Theme>, String>` that accepts `"light"`, `"dark"` and none, and rejects anything else.
+- Strings: `settings.appearance = "Appearance"`, `settings.themeSystem = "System"`, `settings.themeLight = "Light"`, `settings.themeDark = "Dark"`.
+
+- [ ] **Step 1: Write the failing tests:** `getThemeChoice` returns `"system"` on an empty table and on an unknown value, and `setThemeChoice` then `getThemeChoice` round-trips each choice; `parse_theme` maps the three inputs and rejects `"blue"`.
+- [ ] **Step 2: Implement** the repo functions, the Rust command (registered in `generate_handler!`, no capability change) and `applyTheme`. Apply the stored choice at launch, next to the sidebar width.
+- [ ] **Step 3: Add the control** to Settings: a radio group of three, styled as one segmented control on the newsprint sheet, keyboard operable (arrows move between options), saved and applied on change.
+- [ ] **Step 4: Check on screen** that the `ui` page follows the window theme through `prefers-color-scheme`. If it does not, add `:root[data-theme]` overrides in `tokens.css` driven by the same choice, and say so in the report.
+- [ ] **Step 5: Run the gates and commit** `feat(settings): choose the theme, or follow the system`.

@@ -150,6 +150,14 @@ became calls 22 and 23.
     The name and URL fields take the place of the name and URL texts in the same grid cells, Save and
     Cancel take the place of the row's actions, and the drag handle stays visible but disabled. In the
     read row, Edit comes before Remove, and Remove sits last, quieter, at the far right.
+24. Theme choice (asked by Ludo, 2026-12-15, details Claude's call): Settings has an "Appearance" control
+    with three positions, System, Light and Dark. System is the default and follows the device, as before.
+    The choice is stored in the `settings` table under the key `theme` and applied at launch. It is applied
+    to the main window through a Rust command that calls `Window::set_theme`, so the title bar, the native
+    menus and the `ui` page follow it. The JS `setTheme` is not used: its permission
+    (`core:window:allow-set-theme`) is not in `core:default`, and the capability file stays unchanged.
+    Game pages that honour `prefers-color-scheme` are expected to follow the window (inferred, to check on
+    screen). The app never forces a theme inside a game page.
 
 ## Goals
 
@@ -170,6 +178,8 @@ became calls 22 and 23.
    same world.
 9. `DESIGN.md` and `.impeccable/design.json` record the real tokens after the build.
 10. The small motions of call 22 play, and the Settings edit row keeps its layout (call 23).
+11. Settings › Appearance switches between System, Light and Dark, and the choice survives a relaunch
+    (call 24).
 
 ## Non-goals
 
@@ -180,7 +190,8 @@ Inferred while writing; each says where it comes from. Ludo confirms or strikes 
   in scope, see call 22.
 - No in-app explanation of the streak rules or of Ignore's effect on them (critique heuristic 10, not among
   the six findings).
-- No theme switch in Settings (appearance follows the system, Ludo 2026-12-15).
+- ~~No theme switch in Settings.~~ Struck by Ludo on 2026-12-15: a three-position theme choice is in scope,
+  see call 24.
 - No database migration. The undo and the broken-streak line reuse existing columns (inferred from
   `gamesRepo.ts` and `streaks.ts`).
 - No translation, notification, sync, history or share text (backlog of `2026-11-03-mvp-design.md`).
