@@ -62,6 +62,35 @@ export function isRoutineDone(state: RoutineState): boolean {
   );
 }
 
+export type DayOutcome = "open" | "done" | "closed";
+
+/** Open while a game has no answer; closed when every game is ignored; done otherwise. */
+export function dayOutcome(state: RoutineState): DayOutcome {
+  if (!isRoutineDone(state)) return "open";
+  const anyFinished = state.order.some(
+    (x) => state.statuses.get(x.id) === "finished",
+  );
+  return anyFinished ? "done" : "closed";
+}
+
+/** `current` moved by `delta`, kept inside a list of `length` items. */
+export function stepIndex(
+  current: number,
+  delta: number,
+  length: number,
+): number {
+  return Math.max(0, Math.min(length - 1, current + delta));
+}
+
+/** Host of `url` without a leading `www.`; the input itself when it is not a URL. */
+export function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
 export function initRoutine(
   games: Game[],
   shuffle: boolean,
