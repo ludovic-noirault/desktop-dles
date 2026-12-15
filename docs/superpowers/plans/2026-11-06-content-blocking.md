@@ -417,7 +417,7 @@ git commit -m "docs: reword the game page invariant for content blocking"
 
 ### Task 7: Pull request and manual check
 
-- [ ] **Step 1: Open the pull request** through the `open-pr` skill. Expected: `windows-check` is green. A red check is fixed on the branch before anything else.
+- [x] **Step 1: Open the pull request** through the `open-pr` skill. Expected: `windows-check` is green. A red check is fixed on the branch before anything else.
 
 - [ ] **Step 2: Manual check on macOS** with `pnpm tauri dev`, then on the released build after merge. No website data is cleared.
 

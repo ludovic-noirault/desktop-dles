@@ -8,7 +8,9 @@ a "Next game" button between them. Built with Tauri 2.
 
 1. Spec: `docs/superpowers/specs/2026-11-03-mvp-design.md` (what the MVP does and does not do)
 2. Decision record: `docs/adr/0001-tauri-multiwebview.md` (why Tauri `unstable` and not a PWA)
-3. Plan: the latest file in `docs/superpowers/plans/`. Its checkboxes are the progress ledger.
+3. Plan: the file in `docs/superpowers/plans/` named after the spec of the feature at hand. Its checkboxes
+   are the progress ledger. A box only Ludo can tick (a manual check, a Windows run) stays open until he
+   reports it.
 
 ## Decisions to follow, not re-derive
 

@@ -37,10 +37,10 @@
 
 Nothing in this task is done by an agent. The agent waits for Ludo to paste the **public** key.
 
-- [ ] **Step 1:** Ludo runs `pnpm tauri signer generate -w ~/.tauri/desktop-dles.key` and sets a password.
+- [x] **Step 1:** Ludo runs `pnpm tauri signer generate -w ~/.tauri/desktop-dles.key` and sets a password.
 - [ ] **Step 2:** Ludo stores the private key file and the password in his password manager.
-- [ ] **Step 3:** Ludo adds the repo secrets `TAURI_SIGNING_PRIVATE_KEY` (the content of `~/.tauri/desktop-dles.key`) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` in GitHub > Settings > Secrets and variables > Actions.
-- [ ] **Step 4:** Ludo pastes the content of `~/.tauri/desktop-dles.key.pub` into the session. It is used in Task 4.
+- [x] **Step 3:** Ludo adds the repo secrets `TAURI_SIGNING_PRIVATE_KEY` (the content of `~/.tauri/desktop-dles.key`) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` in GitHub > Settings > Secrets and variables > Actions.
+- [x] **Step 4:** Ludo pastes the content of `~/.tauri/desktop-dles.key.pub` into the session. It is used in Task 4.
 
 ### Task 2: Startup sequence reducer
 
@@ -72,14 +72,14 @@ Transitions (anything else returns `state` unchanged):
 | `installing` | `install-failed` | `install-failed` |
 | `install-failed` | `continue` | `done` |
 
-- [ ] **Step 1: Write the failing tests** in `src/startup/startup.test.ts`, one `it` per table row, plus:
+- [x] **Step 1: Write the failing tests** in `src/startup/startup.test.ts`, one `it` per table row, plus:
   - `skips the check in development`: `startupReducer(true)({status:"probing"}, {type:"probe-ok"})` equals `{ status: "done" }`.
   - `ignores events from another status`: from `done`, `probe-ok` and `update-found` return the same object; from `offline`, `probe-ok` returns the same object (a late probe after "Retry" was not clicked).
   - `ignores a second install`: from `installing` with `progress: 0.4`, `install` returns the same object.
-- [ ] **Step 2:** Run `pnpm test src/startup/startup.test.ts`. Expected: FAIL, module not found.
-- [ ] **Step 3:** Implement `src/startup/startup.ts` with the types and the reducer above.
-- [ ] **Step 4:** Run `pnpm test src/startup/startup.test.ts`. Expected: PASS.
-- [ ] **Step 5: Commit** `git add src/startup/startup.ts src/startup/startup.test.ts && git commit -m "feat: add startup sequence reducer"`
+- [x] **Step 2:** Run `pnpm test src/startup/startup.test.ts`. Expected: FAIL, module not found.
+- [x] **Step 3:** Implement `src/startup/startup.ts` with the types and the reducer above.
+- [x] **Step 4:** Run `pnpm test src/startup/startup.test.ts`. Expected: PASS.
+- [x] **Step 5: Commit** `git add src/startup/startup.ts src/startup/startup.test.ts && git commit -m "feat: add startup sequence reducer"`
 
 ### Task 3: Network probe
 
@@ -95,15 +95,15 @@ Transitions (anything else returns `state` unchanged):
   - `isOnline(probe: Probe, urls?: readonly string[], timeoutMs?: number): Promise<boolean>`: `true` as soon as one probe resolves, `false` when all reject or the timeout passes first. Aborts the pending probes once settled.
   - `fetchProbe: Probe`: `fetch(url, { mode: "no-cors", method: "HEAD", cache: "no-store", signal })`.
 
-- [ ] **Step 1: Write the failing tests** with a fake `Probe`:
+- [x] **Step 1: Write the failing tests** with a fake `Probe`:
   - `online when one host answers and the other fails`: one rejects, one resolves → `true`.
   - `offline when every host fails` → `false`.
   - `offline when no host answers before the timeout`: probes never settle, `vi.useFakeTimers()`, advance 5000 ms → `false`.
   - `aborts pending probes once settled`: the signal passed to a hanging probe is `aborted` after the result.
-- [ ] **Step 2:** Run `pnpm test src/startup/network.test.ts`. Expected: FAIL.
-- [ ] **Step 3:** Implement `src/startup/network.ts` (`Promise.any` over the probes, raced against a timer; one `AbortController` shared by the probes).
-- [ ] **Step 4:** Run `pnpm test src/startup/network.test.ts`. Expected: PASS.
-- [ ] **Step 5: Commit** `git add src/startup/network.ts src/startup/network.test.ts && git commit -m "feat: probe the network at startup"`
+- [x] **Step 2:** Run `pnpm test src/startup/network.test.ts`. Expected: FAIL.
+- [x] **Step 3:** Implement `src/startup/network.ts` (`Promise.any` over the probes, raced against a timer; one `AbortController` shared by the probes).
+- [x] **Step 4:** Run `pnpm test src/startup/network.test.ts`. Expected: PASS.
+- [x] **Step 5: Commit** `git add src/startup/network.ts src/startup/network.test.ts && git commit -m "feat: probe the network at startup"`
 
 ### Task 4: Updater plugins, config and client
 
@@ -141,14 +141,14 @@ Transitions (anything else returns `state` unchanged):
 }
 ```
 
-- [ ] **Step 1: Write the failing tests** in `src/update/progress.test.ts`:
+- [x] **Step 1: Write the failing tests** in `src/update/progress.test.ts`:
   - `tracks received bytes against the announced size`: `Started` with `contentLength: 1000`, then `Progress` 250 twice → `fractionOf` is `0.5`.
   - `stays indeterminate without a size`: `Started` with no `contentLength`, `Progress` 250 → `fractionOf` is `null`.
   - `never exceeds 1`: total 100, received 150 → `1`.
-- [ ] **Step 2:** Run `pnpm test src/update/progress.test.ts`. Expected: FAIL.
-- [ ] **Step 3:** Implement `src/update/progress.ts`, then `src/update/updater.ts`, add the dependencies, register the plugins, edit the config and the capability. Check `check()` options, `Update.body`, the `DownloadEvent` shape, the `windows.installMode` key and the permission names against Context7 (`/tauri-apps/plugins-workspace`) before writing them.
-- [ ] **Step 4:** Run `pnpm test`, `pnpm lint`, `pnpm build`, `(cd src-tauri && cargo test && cargo clippy -- -D warnings)`, `! grep -rqE '"(windows|remote)"' src-tauri/capabilities`. Expected: all pass.
-- [ ] **Step 5: Commit** `git add` the files above and `pnpm-lock.yaml`, `src-tauri/Cargo.lock`, then `git commit -m "feat: add the Tauri updater and process plugins"`
+- [x] **Step 2:** Run `pnpm test src/update/progress.test.ts`. Expected: FAIL.
+- [x] **Step 3:** Implement `src/update/progress.ts`, then `src/update/updater.ts`, add the dependencies, register the plugins, edit the config and the capability. Check `check()` options, `Update.body`, the `DownloadEvent` shape, the `windows.installMode` key and the permission names against Context7 (`/tauri-apps/plugins-workspace`) before writing them.
+- [x] **Step 4:** Run `pnpm test`, `pnpm lint`, `pnpm build`, `(cd src-tauri && cargo test && cargo clippy -- -D warnings)`, `! grep -rqE '"(windows|remote)"' src-tauri/capabilities`. Expected: all pass.
+- [x] **Step 5: Commit** `git add` the files above and `pnpm-lock.yaml`, `src-tauri/Cargo.lock`, then `git commit -m "feat: add the Tauri updater and process plugins"`
 
 ### Task 5: Splash, offline page and update offer
 
@@ -201,10 +201,10 @@ update: {
 - `install` dispatches `install`, then calls `pending.install(fraction => dispatch({ type: "progress", progress: fraction }))`, dispatching `install-failed` on rejection.
 - `probing` and `checking` render the app name and `starting`. `offline` renders the title, body, "Retry" as the primary button and "Continue anyway" as a visibly secondary action (text button or link style). `update-available`, `installing`, `install-failed` render `UpdateOffer`.
 
-- [ ] **Step 1:** Add the strings, `UpdateOffer`, `StartupGate`, the `main.tsx` change and the styles.
-- [ ] **Step 2:** Run `pnpm test`, `pnpm lint`, `pnpm build`. Expected: all pass.
+- [x] **Step 1:** Add the strings, `UpdateOffer`, `StartupGate`, the `main.tsx` change and the styles.
+- [x] **Step 2:** Run `pnpm test`, `pnpm lint`, `pnpm build`. Expected: all pass.
 - [ ] **Step 3: Manual check in dev:** `pnpm tauri dev` with network: the splash shows briefly, then the routine (no check in dev). Wi-Fi off and relaunch: the offline page shows, "Retry" stands out. "Continue anyway" opens the routine. Relaunch offline, Wi-Fi on, "Retry": the routine opens.
-- [ ] **Step 4: Commit** `git add src/strings.ts src/update/UpdateOffer.tsx src/startup/StartupGate.tsx src/main.tsx src/styles.css && git commit -m "feat: add the startup splash and offline page"`
+- [x] **Step 4: Commit** `git add src/strings.ts src/update/UpdateOffer.tsx src/startup/StartupGate.tsx src/main.tsx src/styles.css && git commit -m "feat: add the startup splash and offline page"`
 
 ### Task 6: Updates section in Settings
 
@@ -219,10 +219,10 @@ Load the `design` skill first.
 - Consumes: `findUpdate`, `PendingUpdate` (Task 4); `UpdateOffer` (Task 5); `getVersion` from `@tauri-apps/api/app`.
 - Produces: `UpdateSection()`: heading `sectionTitle`, `installedVersion(v)`, a "Check for updates" button. States: idle, `checking` (button disabled), `upToDate`, `checkFailed`, an `UpdateOffer` when an update is found ("Later" returns to idle). In dev, the button shows `devDisabled` instead of calling `findUpdate`.
 
-- [ ] **Step 1:** Implement `UpdateSection` and render it in `SettingsPage`.
-- [ ] **Step 2:** Run `pnpm test`, `pnpm lint`, `pnpm build`. Expected: all pass.
+- [x] **Step 1:** Implement `UpdateSection` and render it in `SettingsPage`.
+- [x] **Step 2:** Run `pnpm test`, `pnpm lint`, `pnpm build`. Expected: all pass.
 - [ ] **Step 3: Manual check in dev:** Settings shows the version `0.1.0` and "Check for updates"; clicking it shows `devDisabled`. Games stay hidden while on Settings.
-- [ ] **Step 4: Commit** `git add src/update/UpdateSection.tsx src/pages/SettingsPage.tsx src/styles.css && git commit -m "feat: check for updates from Settings"`
+- [x] **Step 4: Commit** `git add src/update/UpdateSection.tsx src/pages/SettingsPage.tsx src/styles.css && git commit -m "feat: check for updates from Settings"`
 
 ### Task 7: Release pipeline publishes `latest.json`
 
@@ -245,25 +245,25 @@ Workflow changes:
 - `tauri-action` step: `env` gains `TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}`; `with` gains `uploadUpdaterJson: false`.
 - `publish` job, before un-drafting: checkout at the merge commit, set up Node 24, `gh release download "v$VERSION" --pattern '*.sig' --dir sigs`, read the body with `gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq .body` into `NOTES`, run the script into `latest.json`, `gh release upload "v$VERSION" latest.json`, then the existing PATCH with `-F draft=false -f make_latest=legacy`. Values pass through `env`, never interpolated into the script, as the existing steps do. The job needs `version`'s `version` output.
 
-- [ ] **Step 1: Write the failing tests** in `scripts/updater-json.test.ts`:
+- [x] **Step 1: Write the failing tests** in `scripts/updater-json.test.ts`:
   - `maps both platforms` with names `Desktop.Dles_aarch64.app.tar.gz.sig` and `Desktop.Dles_0.3.0_x64-setup.exe.sig`: the darwin URL is `https://github.com/ludovic-noirault/desktop-dles/releases/download/v0.3.0/Desktop.Dles_aarch64.app.tar.gz`, signatures copied, `version`, `notes`, `pub_date` as given.
   - `encodes asset names`: a name with a space is `%20`-encoded in the URL.
   - `ignores other signatures`: an extra `foo.msi.sig` does not change the result.
   - `throws when a platform is missing`: only the macOS asset → throws with a message naming `windows-x86_64`.
   - `throws when a platform matches twice`.
-- [ ] **Step 2:** Run `pnpm test scripts/updater-json.test.ts`. Expected: FAIL.
-- [ ] **Step 3:** Implement `scripts/updater-json.ts` in the style of `scripts/release.ts`.
-- [ ] **Step 4:** Run `pnpm test scripts/updater-json.test.ts`. Expected: PASS.
-- [ ] **Step 5: Local bundle check (throwaway key, not Ludo's):** generate a key in the scratchpad with `pnpm tauri signer generate -w <scratch>/test.key -p test --ci`, then `TAURI_SIGNING_PRIVATE_KEY="$(cat <scratch>/test.key)" TAURI_SIGNING_PRIVATE_KEY_PASSWORD=test pnpm tauri build --target aarch64-apple-darwin --bundles app,dmg`. Expected: `src-tauri/target/aarch64-apple-darwin/release/bundle/macos/` holds `Desktop Dles.app.tar.gz` and `Desktop Dles.app.tar.gz.sig`. If `--bundles dmg` alone also produces them, keep `app,dmg` anyway. Check the flag names of `signer generate` with `pnpm tauri signer generate --help`. Delete the throwaway key afterwards.
-- [ ] **Step 6:** Edit `release.yml` as described. Edit the README: Install says the first updater release (`v0.3.0` if this merges as a `feat`) is installed by hand and later ones arrive through the app; Releases says a release needs the two signing secrets and that `publish` writes `latest.json`.
-- [ ] **Step 7:** Run `pnpm test`, `pnpm lint`, `pnpm build`. Expected: all pass. Read the workflow diff once more for interpolated `${{ }}` inside `run:` scripts: none allowed.
-- [ ] **Step 8: Commit** `git add scripts/updater-json.ts scripts/updater-json.test.ts .github/workflows/release.yml README.md && git commit -m "ci: publish signed updater artifacts and latest.json"`
+- [x] **Step 2:** Run `pnpm test scripts/updater-json.test.ts`. Expected: FAIL.
+- [x] **Step 3:** Implement `scripts/updater-json.ts` in the style of `scripts/release.ts`.
+- [x] **Step 4:** Run `pnpm test scripts/updater-json.test.ts`. Expected: PASS.
+- [x] **Step 5: Local bundle check (throwaway key, not Ludo's):** generate a key in the scratchpad with `pnpm tauri signer generate -w <scratch>/test.key -p test --ci`, then `TAURI_SIGNING_PRIVATE_KEY="$(cat <scratch>/test.key)" TAURI_SIGNING_PRIVATE_KEY_PASSWORD=test pnpm tauri build --target aarch64-apple-darwin --bundles app,dmg`. Expected: `src-tauri/target/aarch64-apple-darwin/release/bundle/macos/` holds `Desktop Dles.app.tar.gz` and `Desktop Dles.app.tar.gz.sig`. If `--bundles dmg` alone also produces them, keep `app,dmg` anyway. Check the flag names of `signer generate` with `pnpm tauri signer generate --help`. Delete the throwaway key afterwards.
+- [x] **Step 6:** Edit `release.yml` as described. Edit the README: Install says the first updater release (`v0.3.0` if this merges as a `feat`) is installed by hand and later ones arrive through the app; Releases says a release needs the two signing secrets and that `publish` writes `latest.json`.
+- [x] **Step 7:** Run `pnpm test`, `pnpm lint`, `pnpm build`. Expected: all pass. Read the workflow diff once more for interpolated `${{ }}` inside `run:` scripts: none allowed.
+- [x] **Step 8: Commit** `git add scripts/updater-json.ts scripts/updater-json.test.ts .github/workflows/release.yml README.md && git commit -m "ci: publish signed updater artifacts and latest.json"`
 
 ### Task 8: Release and manual verification (after merge)
 
 Prerequisite: Task 1 done (both secrets present) before the pull request is merged. The pull request goes through `open-pr`.
 
-- [ ] **Step 1:** After the merge, the release `vN` carries the `.dmg`, the `.exe`, the `.app.tar.gz`, the `.sig` files and a `latest.json` with `darwin-aarch64` and `windows-x86_64`. Check with `gh release view vN --json assets --jq '.assets[].name'` and `gh release download vN --pattern latest.json --output - | jq '.platforms | keys'`.
+- [x] **Step 1:** After the merge, the release `vN` carries the `.dmg`, the `.exe`, the `.app.tar.gz`, the `.sig` files and a `latest.json` with `darwin-aarch64` and `windows-x86_64`. Check with `gh release view vN --json assets --jq '.assets[].name'` and `gh release download vN --pattern latest.json --output - | jq '.platforms | keys'`.
 - [ ] **Step 2: macOS**, spec "Check" steps 1 to 5, with a `fix/*` merge to produce N+1.
 - [ ] **Step 3: Windows**, spec "Check" Windows steps on the same releases.
 - [ ] **Step 4:** Tick the boxes of this plan and report results to Ludo, failures included.

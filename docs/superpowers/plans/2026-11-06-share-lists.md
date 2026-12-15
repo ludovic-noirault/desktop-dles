@@ -357,7 +357,7 @@ git commit -m "feat: import games from a shared file"
 
 One paragraph: Settings › My games › Export… saves the checked games to `desktop-dles-games.json`; Import… adds the games of such a file, skipping the ones already in the list. Run `pnpm lint`, commit `docs: describe sharing game lists`.
 
-- [ ] **Step 2: Open the pull request** through the `open-pr` skill. Expected: every check green, `windows-check` included. A red check is fixed on the branch first.
+- [x] **Step 2: Open the pull request** through the `open-pr` skill. Expected: every check green, `windows-check` included. A red check is fixed on the branch first.
 
 - [ ] **Step 3: Manual check on macOS** with `pnpm tauri dev`:
 
