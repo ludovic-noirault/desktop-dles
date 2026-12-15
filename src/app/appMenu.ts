@@ -7,6 +7,7 @@ import {
 } from "@tauri-apps/api/menu";
 import { strings } from "../strings";
 import { ACCELERATORS, type MenuCommand } from "./menuCommands";
+import { pageInset } from "./viewportInset";
 
 let installed: Promise<void> | undefined;
 
@@ -86,7 +87,7 @@ export function installAppMenu(
 let reloadMenu: Promise<Menu> | undefined;
 
 /**
- * Opens the "Reload without ad blocking" menu at a window position. A native menu:
+ * Opens the "Reload without ad blocking" menu at a page position (`getBoundingClientRect`). A native menu:
  * the game webview covers the panel, so React cannot draw anything over it.
  * The item reports the same command as the Game menu.
  */
@@ -99,6 +100,6 @@ export async function popupReloadMenu(
     text: strings.routine.reloadUnblocked,
     action: () => onCommand("reload-unblocked"),
   }).then((item) => Menu.new({ items: [item] }));
-  const menu = await reloadMenu;
-  await menu.popup(new LogicalPosition(at.x, at.y));
+  const [menu, inset] = await Promise.all([reloadMenu, pageInset()]);
+  await menu.popup(new LogicalPosition(at.x, at.y + inset));
 }
