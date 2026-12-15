@@ -98,3 +98,27 @@ export function dayStreak(
   }
   return streak;
 }
+
+/**
+ * Length of the run of counting days that ended before the current gap, 0 when
+ * yesterday counts or no run exists. Today is never looked at.
+ */
+export function endedStreak(
+  games: GameLifetime[],
+  rows: DayRow[],
+  today: string,
+): number {
+  const byDay = indexByDay(rows);
+  const counts = (day: string) => countsWith(day, games, byDay.get(day));
+  let day = previousDay(today);
+  if (counts(day)) return 0;
+  // Stops before the earliest row, so it terminates on any input.
+  const earliest = [...byDay.keys(), today].sort()[0];
+  while (day >= earliest && !counts(day)) day = previousDay(day);
+  let streak = 0;
+  while (counts(day)) {
+    streak += 1;
+    day = previousDay(day);
+  }
+  return streak;
+}

@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import {
   dayCounts,
   dayStreak,
+  endedStreak,
   gameStreak,
   inRoutine,
   statusesOn,
@@ -163,4 +164,41 @@ test("dayStreak is 0 with no history", () => {
   const games = [life(1), life(2)];
   expect(dayStreak(games, [], TODAY)).toBe(0);
   expect(dayStreak(games, bothAnswered("2026-01-01"), TODAY)).toBe(0);
+});
+
+const ignoredAll = (day: string): DayRow[] => [
+  row(1, day, "ignored"),
+  row(2, day, "ignored"),
+];
+
+test("endedStreak is 0 when yesterday counts", () => {
+  const rows = ["2026-11-03", "2026-11-04"].flatMap(bothAnswered);
+  expect(endedStreak([life(1), life(2)], rows, TODAY)).toBe(0);
+});
+
+test("endedStreak measures the run before the gap", () => {
+  const rows = ["2026-10-31", "2026-11-01", "2026-11-02"].flatMap(bothAnswered);
+  expect(endedStreak([life(1), life(2)], rows, TODAY)).toBe(3);
+});
+
+test("endedStreak skips a gap of ignored days", () => {
+  const rows = [
+    ...bothAnswered("2026-11-01"),
+    ...bothAnswered("2026-11-02"),
+    ...ignoredAll("2026-11-03"),
+    ...ignoredAll("2026-11-04"),
+  ];
+  expect(endedStreak([life(1), life(2)], rows, TODAY)).toBe(2);
+});
+
+test("endedStreak is 0 without rows", () => {
+  expect(endedStreak([life(1), life(2)], [], TODAY)).toBe(0);
+});
+
+test("endedStreak ignores today", () => {
+  const rows = ["2026-10-31", "2026-11-01", "2026-11-02"].flatMap(bothAnswered);
+  const games = [life(1), life(2)];
+  expect(endedStreak(games, [...rows, row(1, TODAY, "finished")], TODAY)).toBe(
+    endedStreak(games, rows, TODAY),
+  );
 });
