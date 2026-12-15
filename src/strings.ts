@@ -1,6 +1,15 @@
 export const strings = {
   appName: "Desktop Dles",
-  nav: { routine: "Routine", settings: "Settings" },
+  nav: { settings: "Settings" },
+  menu: {
+    edit: "Edit",
+    game: "Game",
+    window: "Window",
+    next: "Next game",
+    previous: "Previous game",
+    routine: "Routine",
+    settings: "Settings…",
+  },
   aside: {
     title: "Today",
     counter: (finished: number, total: number) =>
@@ -25,7 +34,7 @@ export const strings = {
     finished: "Finished",
     ignore: "Ignore",
     reload: "Reload",
-    reloadUnblocked: "Reload without blocking",
+    reloadUnblocked: "Reload without ad blocking",
     position: (n: number, total: number) => `${n}/${total}`,
     empty: "No games yet. Add some in Settings.",
     emptyLink: "Settings",

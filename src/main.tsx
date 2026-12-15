@@ -1,7 +1,9 @@
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { installAppMenu } from "./app/appMenu";
 import { RoutineProvider } from "./app/RoutineProvider";
+import { emitMenuCommand } from "./app/useMenuCommands";
 import { router } from "./router";
 import { StartupGate } from "./startup/StartupGate";
 import "./tokens.css";
@@ -17,6 +19,8 @@ const preventFileDrag = (event: DragEvent) => {
 };
 window.addEventListener("dragover", preventFileDrag);
 window.addEventListener("drop", preventFileDrag);
+
+installAppMenu(emitMenuCommand).catch(console.error);
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing #root element");

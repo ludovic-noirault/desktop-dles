@@ -13,6 +13,7 @@ import { IconButton } from "../app/IconButton";
 import { useRoutine } from "../app/RoutineProvider";
 import { SidebarResizer } from "../app/SidebarResizer";
 import { clampSidebarWidth } from "../app/sidebarWidth";
+import { useMenuCommands } from "../app/useMenuCommands";
 import { gameUrlKey } from "../dles/catalog";
 import { PickCard } from "../dles/PickCard";
 import { indexOfGame } from "../dles/pick";
@@ -28,6 +29,7 @@ import {
   setGameBounds,
   showGame,
 } from "../games/gameViews";
+import { stepIndex } from "../routine/routine";
 import { strings } from "../strings";
 import { DayFooter } from "./routine/DayFooter";
 import { DayHead } from "./routine/DayHead";
@@ -196,6 +198,33 @@ export function RoutinePage() {
       closeGame(PICK_VIEW_ID).catch(console.error);
     },
     [],
+  );
+
+  // The native menu drives the routine while a game page holds focus. A held
+  // key re-fires: `answer` ignores a call while a write is in flight.
+  const step = (delta: number) => {
+    setTrying(false);
+    dispatch({
+      type: "select",
+      index: stepIndex(state.current, delta, total),
+    });
+  };
+  const reloadCurrent = (blocking: boolean) => {
+    const [id, url] =
+      showTrial && pick ? [PICK_VIEW_ID, pick.url] : [game?.id, game?.url];
+    if (id !== undefined && url)
+      reloadGame(id, url, blocking).catch(console.error);
+  };
+  useMenuCommands(
+    {
+      finished: () => void answer("finished").catch(console.error),
+      ignore: () => void answer("ignored").catch(console.error),
+      next: () => step(1),
+      previous: () => step(-1),
+      reload: () => reloadCurrent(true),
+      "reload-unblocked": () => reloadCurrent(false),
+    },
+    { hasGame: game !== undefined, onRoutine: true },
   );
 
   const tryPick = () => setTrying(true);
