@@ -1,15 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import {
-  Check,
-  Plus,
-  RotateCw,
-  ShieldOff,
-  Shuffle,
-  SkipForward,
-} from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Board } from "../app/Board";
-import { IconButton } from "../app/IconButton";
 import { useRoutine } from "../app/RoutineProvider";
 import { SidebarResizer } from "../app/SidebarResizer";
 import { clampSidebarWidth } from "../app/sidebarWidth";
@@ -34,8 +25,10 @@ import { strings } from "../strings";
 import { DayFooter } from "./routine/DayFooter";
 import { DayHead } from "./routine/DayHead";
 import { GameList } from "./routine/GameList";
+import { PanelHeader } from "./routine/PanelHeader";
 
 const BUBBLE_ID = "synopsis-bubble";
+const MENU_ANSWER_COOLDOWN_MS = 500;
 
 function boundsOf(el: HTMLElement): PanelBounds {
   const { x, y, width, height } = el.getBoundingClientRect();
@@ -215,10 +208,18 @@ export function RoutinePage() {
     if (id !== undefined && url)
       reloadGame(id, url, blocking).catch(console.error);
   };
+  // A held Cmd+Enter must not answer several games: menu answers wait 500 ms.
+  const lastMenuAnswer = useRef(0);
+  const answerFromMenu = (status: "finished" | "ignored") => {
+    const now = Date.now();
+    if (now - lastMenuAnswer.current < MENU_ANSWER_COOLDOWN_MS) return;
+    lastMenuAnswer.current = now;
+    answer(status).catch(console.error);
+  };
   useMenuCommands(
     {
-      finished: () => void answer("finished").catch(console.error),
-      ignore: () => void answer("ignored").catch(console.error),
+      finished: () => answerFromMenu("finished"),
+      ignore: () => answerFromMenu("ignored"),
       next: () => step(1),
       previous: () => step(-1),
       reload: () => reloadCurrent(true),
@@ -355,88 +356,42 @@ export function RoutinePage() {
       />
       <main>
         {showTrial && pick ? (
-          <header className="panel-header">
-            <div className="game-title">
-              <strong>{pick.name}</strong>
-              <span>{strings.pick.trying}</span>
-            </div>
-            <IconButton
-              label={strings.routine.reload}
-              icon={RotateCw}
-              onClick={() =>
-                reloadGame(PICK_VIEW_ID, pick.url, true).catch(console.error)
-              }
-            />
-            <IconButton
-              label={strings.routine.reloadUnblocked}
-              icon={ShieldOff}
-              onClick={() =>
-                reloadGame(PICK_VIEW_ID, pick.url, false).catch(console.error)
-              }
-            />
-            <IconButton
-              label={strings.pick.another}
-              icon={Shuffle}
-              ref={headerAnother.ref}
-              disabled={pickBusy}
-              onClick={(e) => {
-                headerAnother.mark(e);
-                another().catch(console.error);
-              }}
-            />
-            <IconButton
-              label={strings.pick.add}
-              icon={Plus}
-              className="primary"
-              disabled={pickBusy}
-              onClick={addPick}
-            />
-          </header>
+          <PanelHeader
+            kind="trial"
+            name={pick.name}
+            url={pick.url}
+            busy={pickBusy}
+            anotherRef={headerAnother.ref}
+            onReload={() =>
+              reloadGame(PICK_VIEW_ID, pick.url, true).catch(console.error)
+            }
+            onAnother={(e) => {
+              headerAnother.mark(e);
+              another().catch(console.error);
+            }}
+            onAdd={addPick}
+          />
         ) : (
-          <header className="panel-header">
-            <div className="game-title">
-              <strong>{game.name}</strong>
-              <span>{game.url}</span>
-            </div>
-            <span>{strings.routine.position(state.current + 1, total)}</span>
-            <IconButton
-              label={strings.routine.reload}
-              icon={RotateCw}
-              onClick={() =>
-                reloadGame(game.id, game.url, true).catch(console.error)
-              }
-            />
-            <IconButton
-              label={strings.routine.reloadUnblocked}
-              icon={ShieldOff}
-              onClick={() =>
-                reloadGame(game.id, game.url, false).catch(console.error)
-              }
-            />
-            <IconButton
-              label={strings.routine.ignore}
-              icon={SkipForward}
-              aria-pressed={currentStatus === "ignored"}
-              disabled={busy}
-              onClick={(e) => {
-                // A double click would answer the next game too.
-                if (e.detail > 1) return;
-                answer("ignored").catch(console.error);
-              }}
-            />
-            <IconButton
-              label={strings.routine.finished}
-              icon={Check}
-              className="primary"
-              aria-pressed={currentStatus === "finished"}
-              disabled={busy}
-              onClick={(e) => {
-                // A double click would answer the next game too.
-                if (e.detail > 1) return;
-                answer("finished").catch(console.error);
-              }}
-            />
-          </header>
+          <PanelHeader
+            kind="game"
+            name={game.name}
+            url={game.url}
+            position={strings.routine.position(state.current + 1, total)}
+            status={currentStatus}
+            busy={busy}
+            onReload={() =>
+              reloadGame(game.id, game.url, true).catch(console.error)
+            }
+            onIgnore={(e) => {
+              // A double click would answer the next game too.
+              if (e.detail > 1) return;
+              answer("ignored").catch(console.error);
+            }}
+            onFinish={(e) => {
+              if (e.detail > 1) return;
+              answer("finished").catch(console.error);
+            }}
+          />
         )}
         <div className="panel" ref={panelRef} />
       </main>

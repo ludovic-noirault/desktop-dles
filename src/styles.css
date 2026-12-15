@@ -442,11 +442,148 @@ button.pick-name[aria-pressed="true"] {
   flex-direction: column;
 }
 .panel-header {
+  height: 70px;
+  flex: none;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--border);
+  gap: 16px;
+  padding: 0 26px;
+  background: var(--paper);
+  border-bottom: 2px solid var(--ink);
+}
+.panel-header .pos {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--red-ink);
+  white-space: nowrap;
+}
+.panel-header h1 {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 34px;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panel-header .host {
+  flex: 0 1000 auto;
+  min-width: 0;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panel-header .spacer {
+  flex: 1;
+}
+.panel-header .split {
+  position: relative;
+  flex: none;
+  display: flex;
+}
+.panel-header .act {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+}
+.panel-header .split .act:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.panel-header .split .chevron {
+  padding: 0 8px;
+  margin-left: -1.5px;
+  border-radius: 0 4px 4px 0;
+}
+.panel-header kbd {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.panel-header .go {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--on-red);
+}
+.panel-header .go kbd {
+  color: var(--on-red);
+}
+.panel-header .act[aria-pressed="true"]:not(.go) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.panel-header .act[aria-pressed="true"]:not(.go) kbd {
+  color: var(--plate-muted);
+}
+.panel-header .go[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--on-red);
+}
+/* Icon-only buttons: the label shows on hover and keyboard focus, inside the
+   header or the sidebar, never below the header where the game page sits. */
+.panel-header .chevron::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  translate: -8px -50%;
+  z-index: 2;
+  padding: 4px 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+.panel-header .chevron:hover::after,
+.panel-header .chevron:focus-visible::after {
+  visibility: visible;
+}
+.pick-actions button[data-tip] {
+  position: relative;
+}
+.pick-actions button[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 6px;
+  z-index: 2;
+  padding: 4px 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+.pick-actions button[data-tip]:hover::after,
+.pick-actions button[data-tip]:focus-visible::after {
+  visibility: visible;
 }
 .game-title {
   flex: 1;

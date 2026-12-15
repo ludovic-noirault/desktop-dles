@@ -1,3 +1,4 @@
+import { LogicalPosition } from "@tauri-apps/api/dpi";
 import {
   Menu,
   MenuItem,
@@ -80,4 +81,24 @@ export function installAppMenu(
   if (!isMac()) return Promise.resolve();
   installed ??= build(onCommand);
   return installed;
+}
+
+let reloadMenu: Promise<Menu> | undefined;
+
+/**
+ * Opens the "Reload without ad blocking" menu at a window position. A native menu:
+ * the game webview covers the panel, so React cannot draw anything over it.
+ * The item reports the same command as the Game menu.
+ */
+export async function popupReloadMenu(
+  at: { x: number; y: number },
+  onCommand: (c: MenuCommand) => void,
+): Promise<void> {
+  reloadMenu ??= MenuItem.new({
+    id: "reload-unblocked-popup",
+    text: strings.routine.reloadUnblocked,
+    action: () => onCommand("reload-unblocked"),
+  }).then((item) => Menu.new({ items: [item] }));
+  const menu = await reloadMenu;
+  await menu.popup(new LogicalPosition(at.x, at.y));
 }

@@ -60,6 +60,7 @@ export function PickCard({
         <IconButton
           label={strings.pick.add}
           icon={Plus}
+          tip
           className="primary"
           disabled={busy}
           aria-describedby={describedBy}
@@ -68,6 +69,7 @@ export function PickCard({
         <IconButton
           label={strings.pick.another}
           icon={Shuffle}
+          tip
           ref={another.ref}
           disabled={busy}
           aria-describedby={describedBy}
