@@ -100,8 +100,11 @@ export function useRoutine(): RoutineContextValue {
 export function RoutineProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt reruns the load on Retry
   useEffect(() => {
+    // A superseded attempt is ignored, so a stale result never wins.
     let cancelled = false;
     (async () => {
       const db = await getDb();
@@ -126,9 +129,26 @@ export function RoutineProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
 
-  if (failed) return <p role="alert">{strings.loadError}</p>;
+  if (failed)
+    return (
+      <div className="splash" role="alert">
+        <p>{strings.loadError}</p>
+        <div className="actions">
+          <button
+            type="button"
+            className="primary"
+            onClick={() => {
+              setFailed(false);
+              setAttempt((n) => n + 1);
+            }}
+          >
+            {strings.loadRetry}
+          </button>
+        </div>
+      </div>
+    );
   if (!loaded) return null;
   return <Loaded loaded={loaded}>{children}</Loaded>;
 }

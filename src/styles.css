@@ -509,6 +509,11 @@ button.pick-name {
   font-size: 14px;
   color: var(--muted);
 }
+.foot-offline {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--error);
+}
 /* The done page and the closed page: tomorrow's page, under the one that tore off. */
 .page.ended .day-number {
   font-size: 64px;

@@ -18,6 +18,7 @@ export const strings = {
     gameStreak: (n: number) => `${n}-day streak`,
     gameStreakShort: (n: number) => `${n} d`,
     newStreak: (n: number) => `New streak · the last one ran ${n} days`,
+    offline: "Offline. Games may not load.",
     resize: "Resize the game list",
     status: { todo: "To do", finished: "Finished", ignored: "Ignored" },
   },
@@ -106,7 +107,6 @@ export const strings = {
     offlineTitle: "No connection",
     offlineBody: "Desktop Dles needs the internet to load your games.",
     retry: "Retry",
-    exhausted: "No other pick today",
     continueAnyway: "Continue anyway",
   },
   update: {
@@ -151,4 +151,5 @@ export const strings = {
     ],
   },
   loadError: "Could not load your games.",
+  loadRetry: "Retry",
 } as const;

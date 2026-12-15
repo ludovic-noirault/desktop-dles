@@ -7,7 +7,6 @@ type Props = {
   hideCounter?: boolean;
   dayStreak: number;
   endedStreak: number;
-  // Wired in the offline task.
   offline: boolean;
 };
 
@@ -17,6 +16,7 @@ export function DayFooter({
   hideCounter,
   dayStreak,
   endedStreak,
+  offline,
 }: Props) {
   return (
     <footer className="day-foot">
@@ -26,6 +26,11 @@ export function DayFooter({
       </p>
       {endedStreak >= 2 && (
         <p className="foot-ended">{strings.aside.newStreak(endedStreak)}</p>
+      )}
+      {offline && (
+        <p className="foot-offline" role="status">
+          {strings.aside.offline}
+        </p>
       )}
     </footer>
   );

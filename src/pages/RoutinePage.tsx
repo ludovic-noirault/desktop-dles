@@ -21,6 +21,7 @@ import {
   showGame,
 } from "../games/gameViews";
 import { dayOutcome, stepIndex } from "../routine/routine";
+import { useOnline } from "../startup/useOnline";
 import { strings } from "../strings";
 import { DayFooter } from "./routine/DayFooter";
 import { DayHead } from "./routine/DayHead";
@@ -49,6 +50,7 @@ export function RoutinePage() {
     sidebarWidth,
     saveSidebarWidth,
   } = useRoutine();
+  const online = useOnline();
   // Live width during a drag; null means the stored one.
   const [draftWidth, setDraftWidth] = useState<number | null>(null);
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
@@ -319,7 +321,7 @@ export function RoutinePage() {
       hideCounter={total === 0}
       dayStreak={dayStreak}
       endedStreak={endedStreak}
-      offline={false}
+      offline={!online}
     />
   );
   const list = (inert: boolean) => (
