@@ -198,7 +198,6 @@ test("endedStreak is 0 without rows", () => {
 test("endedStreak ignores today", () => {
   const rows = ["2026-10-31", "2026-11-01", "2026-11-02"].flatMap(bothAnswered);
   const games = [life(1), life(2)];
-  expect(endedStreak(games, [...rows, row(1, TODAY, "finished")], TODAY)).toBe(
-    endedStreak(games, rows, TODAY),
-  );
+  expect(endedStreak(games, rows, TODAY)).toBe(3);
+  expect(endedStreak(games, [...rows, ...bothAnswered(TODAY)], TODAY)).toBe(3);
 });
