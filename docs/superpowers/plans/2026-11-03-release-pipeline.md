@@ -247,9 +247,9 @@ git commit -m "docs: explain installing from a release"
 
 Each step touches GitHub and needs Ludo's go.
 
-- [ ] **Step 1:** Ludo creates the public repo `ludovic-noirault/desktop-dles`; add it as `origin`, push `main`.
-- [ ] **Step 2:** Push `feat/mvp`, open its pull request with `open-pr`, merge it. Expected: no workflow runs on `main` yet.
-- [ ] **Step 3:** Rebase `feat/release-pipeline` on `main`, push, open its pull request. Expected: the `branch-name` check passes.
-- [ ] **Step 4:** Apply the branch protection on `main` with `gh api -X PUT repos/ludovic-noirault/desktop-dles/branches/main/protection`: pull request required (0 approvals, solo repo), required status check `branch-name`, `enforce_admins: true` so not even an admin push lands alone. Show Ludo the exact payload before running it.
-- [ ] **Step 5:** Merge the pull request. Expected: the release run creates `v0.2.0`, both builds pass, the release is public with the `.dmg`, the `.exe` and the `.app.tar.gz` tauri-action always uploads next to the `.dmg`.
+- [x] **Step 1:** Ludo creates the public repo `ludovic-noirault/desktop-dles`; add it as `origin`, push `main`.
+- [x] **Step 2:** Push `feat/mvp`, open its pull request with `open-pr`, merge it. Expected: no workflow runs on `main` yet.
+- [x] **Step 3:** Rebase `feat/release-pipeline` on `main`, push, open its pull request. Expected: the `branch-name` check passes.
+- [x] **Step 4:** Apply the branch protection on `main` with `gh api -X PUT repos/ludovic-noirault/desktop-dles/branches/main/protection`: pull request required (0 approvals, solo repo), required status check `branch-name`, `enforce_admins: true` so not even an admin push lands alone. Show Ludo the exact payload before running it.
+- [x] **Step 5:** Merge the pull request. Expected: the release run creates `v0.2.0`, both builds pass, the release is public with the `.dmg`, the `.exe` and the `.app.tar.gz` tauri-action always uploads next to the `.dmg`.
 - [ ] **Step 6:** Ludo installs and launches `v0.2.0` on macOS and on Windows, and runs the MVP checklist on Windows. Record the result in the plan.
