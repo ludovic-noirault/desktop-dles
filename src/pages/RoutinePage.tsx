@@ -11,6 +11,7 @@ import {
   SkipForward,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Board } from "../app/Board";
 import { IconButton } from "../app/IconButton";
 import { useRoutine } from "../app/RoutineProvider";
 import { SidebarResizer } from "../app/SidebarResizer";
@@ -254,93 +255,95 @@ export function RoutinePage() {
   return (
     <div className="routine">
       <aside ref={asideRef} style={{ width }}>
-        <h2>{strings.aside.title}</h2>
-        <ol>
-          {state.order.map((g, i) => {
-            const status: DayStatus | "todo" =
-              state.statuses.get(g.id) ?? "todo";
-            const StateIcon = STATE_ICON[status];
-            const streak = gameStreaks.get(g.id) ?? 0;
-            return (
-              <li key={g.id}>
-                <button
-                  type="button"
-                  className={status}
-                  aria-current={
-                    !showTrial && i === state.current ? "true" : undefined
-                  }
-                  aria-describedby={
-                    bubble?.key === `row:${g.id}` && bubbleText?.synopsis
-                      ? BUBBLE_ID
-                      : undefined
-                  }
-                  onMouseEnter={(e) =>
-                    showBubble(`row:${g.id}`, e.currentTarget)
-                  }
-                  onFocus={(e) => showBubble(`row:${g.id}`, e.currentTarget)}
-                  onMouseLeave={hideBubble}
-                  onBlur={hideBubble}
-                  onClick={() => {
-                    setTrying(false);
-                    dispatch({ type: "select", index: i });
-                  }}
-                >
-                  <span className="icon" aria-hidden="true">
-                    <StateIcon size={16} />
-                  </span>
-                  <span className="sr-only">
-                    {strings.aside.status[status]}:{" "}
-                  </span>
-                  <span className="name">{g.name}</span>
-                  <span className="streak" aria-hidden="true">
-                    {streak}
-                  </span>
-                  <span className="sr-only">
-                    {strings.aside.gameStreak(streak)}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-        {pick && (
-          <PickCard
-            ref={cardRef}
-            pick={pick}
-            busy={pickBusy}
-            trying={showTrial}
-            describedBy={
-              bubble?.key === "pick" && bubbleText?.synopsis
-                ? BUBBLE_ID
-                : undefined
-            }
-            onTry={tryPick}
-            onAdd={addPick}
-            onAnother={() => another().catch(console.error)}
-            onFocusIn={() =>
-              cardRef.current && showBubble("pick", cardRef.current, true)
-            }
-            onFocusOut={hideBubble}
-          />
-        )}
-        {bubble && bubbleText?.synopsis && (
-          <SynopsisBubble
-            ref={bubbleRef}
-            id={BUBBLE_ID}
-            name={bubbleText.name}
-            synopsis={bubbleText.synopsis}
-            top={bubble.top}
-            above={bubble.above}
-          />
-        )}
-        <footer>
-          <p className="aside-note">
-            {isRoutineDone(state)
-              ? strings.aside.done
-              : strings.aside.counter(finishedCount, total)}
-          </p>
-          <p className="aside-note">{strings.aside.dayStreak(dayStreak)}</p>
-        </footer>
+        <Board>
+          <h2>{strings.aside.title}</h2>
+          <ol>
+            {state.order.map((g, i) => {
+              const status: DayStatus | "todo" =
+                state.statuses.get(g.id) ?? "todo";
+              const StateIcon = STATE_ICON[status];
+              const streak = gameStreaks.get(g.id) ?? 0;
+              return (
+                <li key={g.id}>
+                  <button
+                    type="button"
+                    className={status}
+                    aria-current={
+                      !showTrial && i === state.current ? "true" : undefined
+                    }
+                    aria-describedby={
+                      bubble?.key === `row:${g.id}` && bubbleText?.synopsis
+                        ? BUBBLE_ID
+                        : undefined
+                    }
+                    onMouseEnter={(e) =>
+                      showBubble(`row:${g.id}`, e.currentTarget)
+                    }
+                    onFocus={(e) => showBubble(`row:${g.id}`, e.currentTarget)}
+                    onMouseLeave={hideBubble}
+                    onBlur={hideBubble}
+                    onClick={() => {
+                      setTrying(false);
+                      dispatch({ type: "select", index: i });
+                    }}
+                  >
+                    <span className="icon" aria-hidden="true">
+                      <StateIcon size={16} />
+                    </span>
+                    <span className="sr-only">
+                      {strings.aside.status[status]}:{" "}
+                    </span>
+                    <span className="name">{g.name}</span>
+                    <span className="streak" aria-hidden="true">
+                      {streak}
+                    </span>
+                    <span className="sr-only">
+                      {strings.aside.gameStreak(streak)}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          {pick && (
+            <PickCard
+              ref={cardRef}
+              pick={pick}
+              busy={pickBusy}
+              trying={showTrial}
+              describedBy={
+                bubble?.key === "pick" && bubbleText?.synopsis
+                  ? BUBBLE_ID
+                  : undefined
+              }
+              onTry={tryPick}
+              onAdd={addPick}
+              onAnother={() => another().catch(console.error)}
+              onFocusIn={() =>
+                cardRef.current && showBubble("pick", cardRef.current, true)
+              }
+              onFocusOut={hideBubble}
+            />
+          )}
+          {bubble && bubbleText?.synopsis && (
+            <SynopsisBubble
+              ref={bubbleRef}
+              id={BUBBLE_ID}
+              name={bubbleText.name}
+              synopsis={bubbleText.synopsis}
+              top={bubble.top}
+              above={bubble.above}
+            />
+          )}
+          <footer>
+            <p className="aside-note">
+              {isRoutineDone(state)
+                ? strings.aside.done
+                : strings.aside.counter(finishedCount, total)}
+            </p>
+            <p className="aside-note">{strings.aside.dayStreak(dayStreak)}</p>
+          </footer>
+        </Board>
       </aside>
       <SidebarResizer
         width={width}

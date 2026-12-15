@@ -29,6 +29,7 @@ export const strings = {
     emptyLink: "Settings",
   },
   settings: {
+    back: "Back to routine",
     title: "My games",
     add: "Add",
     save: "Save",

@@ -1,4 +1,4 @@
-export const DEFAULT_SIDEBAR_WIDTH = 220;
+export const DEFAULT_SIDEBAR_WIDTH = 352;
 export const MIN_SIDEBAR_WIDTH = 180;
 
 export function clampSidebarWidth(width: number, windowWidth: number): number {

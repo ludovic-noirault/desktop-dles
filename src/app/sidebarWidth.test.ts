@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { clampSidebarWidth } from "./sidebarWidth";
+import { clampSidebarWidth, DEFAULT_SIDEBAR_WIDTH } from "./sidebarWidth";
 
 describe("clampSidebarWidth", () => {
+  it("defaults to 352", () => {
+    expect(DEFAULT_SIDEBAR_WIDTH).toBe(352);
+  });
   it("raises a width under the minimum", () => {
     expect(clampSidebarWidth(100, 1200)).toBe(180);
   });

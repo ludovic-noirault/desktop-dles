@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import {
   GripVertical,
   LogIn,
@@ -182,6 +183,9 @@ export function SettingsPage() {
 
   return (
     <main className="settings">
+      <Link to="/" className="settings-back">
+        {strings.settings.back}
+      </Link>
       <div className="settings-head">
         <h2 className="settings-title">{strings.settings.title}</h2>
         <IconButton
