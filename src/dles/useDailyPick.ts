@@ -45,6 +45,8 @@ export function useDailyPick() {
     busy: false,
     failed: false,
   });
+  // The catalog answered but offers nothing new: neither a pick nor a failure.
+  const [exhausted, setExhausted] = useState(false);
   // Bumped by retry: the load effect reruns for the same day.
   const [attempt, setAttempt] = useState(0);
 
@@ -58,8 +60,10 @@ export function useDailyPick() {
       const api = await dailyPick();
       const loaded = await api.load(day, gamesRef.current);
       if (cancelled) return;
-      // A null pick means the catalog could not be reached.
-      loadEvent(loaded ? "loaded" : "error");
+      // A null pick is a failure unless the catalog had nothing left to draw.
+      const empty = !loaded && api.isExhausted(day);
+      loadEvent(loaded || empty ? "loaded" : "error");
+      setExhausted(empty);
       setStored(loaded);
       setInfo((prev) => withPickInfo(prev, loaded));
       const filled = await api.fillSynopses(gamesRef.current, day);
@@ -108,6 +112,7 @@ export function useDailyPick() {
         // The day changed meanwhile: that result belongs to a past day.
         if (dayRef.current !== startDay) return;
         setStored(next);
+        setExhausted(next === null && api.isExhausted(startDay));
         setInfo((prev) => withPickInfo(prev, next));
       }),
     [run],
@@ -118,5 +123,14 @@ export function useDailyPick() {
     [stored, day, games],
   );
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
-  return { pick, info, busy, failed: load.failed, add, another, retry };
+  return {
+    pick,
+    info,
+    busy,
+    failed: load.failed,
+    exhausted,
+    add,
+    another,
+    retry,
+  };
 }

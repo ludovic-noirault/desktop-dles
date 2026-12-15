@@ -36,6 +36,19 @@ export function PickUnavailable({ onRetry }: { onRetry(): void }) {
   );
 }
 
+// The catalog answered but every game is already in the routine or skipped.
+export function PickExhausted() {
+  return (
+    <section className="pick-card unavailable">
+      <p className="pick-label">
+        <Sparkles aria-hidden="true" size={14} />
+        {strings.pick.title}
+      </p>
+      <p className="pick-none">{strings.pick.exhausted}</p>
+    </section>
+  );
+}
+
 export function PickCard({
   ref,
   pick,

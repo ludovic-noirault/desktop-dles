@@ -44,6 +44,7 @@ export const strings = {
     tryLabel: (name: string) => `Try ${name}`,
     unavailable: "dles.gg didn't answer",
     retry: "Retry",
+    exhausted: "No other pick today",
   },
   routine: {
     finished: "Finished",
@@ -105,6 +106,7 @@ export const strings = {
     offlineTitle: "No connection",
     offlineBody: "Desktop Dles needs the internet to load your games.",
     retry: "Retry",
+    exhausted: "No other pick today",
     continueAnyway: "Continue anyway",
   },
   update: {

@@ -6,7 +6,7 @@ import { SidebarResizer } from "../app/SidebarResizer";
 import { clampSidebarWidth } from "../app/sidebarWidth";
 import { useMenuCommands } from "../app/useMenuCommands";
 import { gameUrlKey } from "../dles/catalog";
-import { PickCard, PickUnavailable } from "../dles/PickCard";
+import { PickCard, PickExhausted, PickUnavailable } from "../dles/PickCard";
 import { indexOfGame } from "../dles/pick";
 import { SynopsisBubble } from "../dles/SynopsisBubble";
 import { useDailyPick } from "../dles/useDailyPick";
@@ -59,6 +59,7 @@ export function RoutinePage() {
     info,
     busy: pickBusy,
     failed: pickFailed,
+    exhausted: pickExhausted,
     add,
     another,
     retry,
@@ -315,6 +316,7 @@ export function RoutinePage() {
     <DayFooter
       finished={finishedCount}
       total={total}
+      hideCounter={total === 0}
       dayStreak={dayStreak}
       endedStreak={endedStreak}
       offline={false}
@@ -422,6 +424,7 @@ export function RoutinePage() {
             />
           )}
           {!pick && pickFailed && <PickUnavailable onRetry={retry} />}
+          {!pick && pickExhausted && <PickExhausted />}
           {bubble && bubbleText?.synopsis && (
             <SynopsisBubble
               ref={bubbleRef}
