@@ -6,7 +6,7 @@ const TEXT_PAIRS = [
   // at least 4.5
   ["--ink", "--paper"],
   ["--muted", "--paper"],
-  ["--red", "--paper"],
+  ["--red-ink", "--paper"],
   ["--error", "--paper"],
   ["--plate-ink", "--plate"],
   ["--plate-muted", "--plate"],
@@ -15,6 +15,7 @@ const TEXT_PAIRS = [
 ] as const;
 const UI_PAIRS = [
   // at least 3
+  ["--red", "--paper"],
   ["--focus", "--paper"],
   ["--rule", "--paper"],
 ] as const;

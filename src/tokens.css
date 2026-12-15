@@ -9,7 +9,9 @@
   --board: #56687a;
   --board-deep: #3f4f5f;
   --board-ink: #ffffff;
+  /* Fills and graphics only. Red text uses --red-ink. */
   --red: #d42a1f;
+  --red-ink: #d42a1f;
   --on-red: #ffffff;
   --error: #b3261e;
   /* The inked row that marks the current game. */
@@ -22,7 +24,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  /* The red lightens here: #d42a1f reaches only 3.4:1 on charcoal, below the 4.5 text bar. */
+  /* --red stays #d42a1f. As text on charcoal it reaches only 3.4:1, so --red-ink lifts. */
   :root {
     --paper: #1b1c1e;
     --ink: #ecebe6;
@@ -31,8 +33,7 @@
     --board: #36424f;
     --board-deep: #262f39;
     --board-ink: #f4f3ef;
-    --red: #f2574b;
-    --on-red: #141414;
+    --red-ink: #f2574b;
     --error: #ff8a80;
     --plate: #ecebe6;
     --plate-ink: #141414;

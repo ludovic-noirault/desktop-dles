@@ -517,7 +517,7 @@ button.link {
   display: inline;
   padding: 0;
   border: 0;
-  color: var(--red);
+  color: var(--red-ink);
   text-decoration: underline;
   cursor: pointer;
 }
