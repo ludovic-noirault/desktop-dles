@@ -133,6 +133,12 @@ In the order they would come:
 6. Translations, building on the strings module.
 7. Notification at each game's reset time.
 8. Sync between machines.
+9. Starter picks on first launch (Ludo, 2026-12-15): with an empty list, offer five games as cards to
+   start a routine, three well-known and two more unusual, each card added with one action and each
+   suggestion rerollable. Open points: the source of "well-known" (dles.gg shows no popularity in the pages
+   the app reads today; a curated list in the app is the fallback), and how this sits with the pick of the
+   day, which the design pass keeps on an empty list (`2026-12-15-design-pass-design.md`, call 15). Web
+   lists of daily games (PC Gamer, NPR, September 2026) keep naming Wordle and Connections first.
 
 Context and earlier decisions: council report https://claude.ai/artifact/1a9Df6QZy9o4jWyMfaYv2D, stack
 comparison https://claude.ai/artifact/1bpYujfUj7VcBEr7L6MKNj.
