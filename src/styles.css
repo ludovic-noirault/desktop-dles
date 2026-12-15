@@ -146,7 +146,7 @@ button.primary {
   display: flex;
   flex-direction: column;
   padding: 18px 22px 16px;
-  overflow-y: auto;
+  overflow: hidden;
   background: var(--paper);
   color: var(--ink);
   box-shadow:
@@ -201,6 +201,15 @@ button.primary {
   display: block;
   margin: 14px -22px 8px;
   border-top: 2px dotted var(--rule);
+}
+.page > .game-scroll {
+  /* Shrinks only when the page is too short: the head, the pick and the footer stay in view. */
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* Room for the plate, which overhangs the rows by 10 px. */
+  margin: 0 -10px;
+  padding: 0 10px;
 }
 .game-list {
   --row: 38px;

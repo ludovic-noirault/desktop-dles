@@ -169,15 +169,15 @@ export function RoutinePage() {
     };
   }, []);
 
-  // A row near the bottom of a scrolled list would push its bubble out of the
-  // page (the scrolling, positioned `.page`): flip it above the row once its
+  // A row near the bottom of the list would push its bubble out of the
+  // page (the positioned `.page`): flip it above the row once its
   // real height is known.
   useLayoutEffect(() => {
     const el = bubbleRef.current;
     const page = el?.offsetParent;
     if (!bubble || bubble.above || !el || !(page instanceof HTMLElement))
       return;
-    if (el.offsetTop + el.offsetHeight > page.scrollTop + page.clientHeight) {
+    if (el.offsetTop + el.offsetHeight > page.clientHeight) {
       setBubble({ ...bubble, above: true, top: bubble.anchorTop });
     }
   }, [bubble]);
@@ -233,15 +233,13 @@ export function RoutinePage() {
         }
     : null;
 
-  // The bubble is positioned inside `.page`, which scrolls: measure the anchor
-  // against it, not against whichever ancestor happens to be positioned.
+  // The bubble is positioned inside `.page`: measure the anchor against it,
+  // not against whichever ancestor happens to be positioned.
   const showBubble = (key: string, el: HTMLElement, above = false) => {
     const page = el.closest(".page");
     if (!(page instanceof HTMLElement)) return;
     const anchorTop =
-      el.getBoundingClientRect().top -
-      page.getBoundingClientRect().top +
-      page.scrollTop;
+      el.getBoundingClientRect().top - page.getBoundingClientRect().top;
     setBubble({
       key,
       top: above ? anchorTop : anchorTop + el.offsetHeight,
