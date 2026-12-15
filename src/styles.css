@@ -1022,45 +1022,135 @@ button.pick-name[aria-pressed="true"] {
   min-height: 0;
 }
 
-.empty,
-.settings {
+.empty {
   padding: 1.5rem;
   max-width: 640px;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
 }
+/* Settings: the board fills the window and one sheet of newsprint hangs from its binding. */
+.settings-world {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 16px 16px;
+  background: var(--board);
+  color: var(--board-ink);
+}
+.settings-world > * {
+  width: 100%;
+  max-width: 680px;
+}
+.settings-world .page-slot {
+  flex: 1;
+}
+.page > .settings {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.settings-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* Room for the focus ring of the row controls at the scroll edge. */
+  padding: 2px 4px 0 2px;
+}
 .settings ul {
   list-style: none;
   padding: 0;
-  margin: 0 0 1.5rem;
+  margin: 0 0 1.25rem;
 }
 .settings li {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
-  gap: 0.5rem;
+  column-gap: 0.5rem;
   padding: 0.5rem 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px dotted var(--rule);
 }
-.settings form {
+.settings-scroll > form {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
-.settings form input {
+.settings .settings-scroll > form input {
   flex: 1;
   min-width: 10rem;
-  padding: 0.35rem 0.5rem;
 }
-.settings .edit-form {
-  flex: 1;
-  margin-bottom: 0;
-}
-.settings form p {
+.settings-scroll > form p {
   flex-basis: 100%;
   margin: 0;
   color: var(--error);
+}
+/* The form keeps the row's four cells: it only groups the fields for submit. */
+.settings .edit-form {
+  display: contents;
+}
+.settings .edit-form .game-title {
+  gap: 0.35rem;
+}
+.settings .edit-form p {
+  grid-column: 2 / -1;
+  margin: 0.25rem 0 0;
+  color: var(--error);
+}
+.settings input:not([type="checkbox"]) {
+  min-width: 0;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.settings li .game-title strong {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+}
+/* Remove sits last and quieter: no frame until it is hovered or focused. */
+.settings li button.remove {
+  border-color: transparent;
+  color: var(--muted);
+}
+.settings li button.remove:hover:not(:disabled),
+.settings li button.remove:focus-visible {
+  border-color: var(--border);
+  color: var(--error);
+}
+.undo-line {
+  flex: none;
+}
+.undo-line:has(> *) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.75rem -22px -16px;
+  padding: 0.6rem 22px;
+  background: var(--plate);
+  color: var(--plate-ink);
+  animation: undo-in 200ms ease-out;
+}
+.settings .undo-line button {
+  border-color: var(--plate-ink);
+  font-weight: 600;
+}
+@keyframes undo-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .undo-line:has(> *) {
+    animation: none;
+  }
 }
 .shuffle {
   display: flex;
@@ -1129,10 +1219,18 @@ button.link {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
+}
+.settings-head::after {
+  content: none;
 }
 .settings-title {
   margin: 0 auto 0 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .export-dialog {

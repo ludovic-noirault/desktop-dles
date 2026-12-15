@@ -72,6 +72,8 @@ export const strings = {
     reorder: (name: string) => `Move ${name}`,
     editGame: (name: string) => `Edit ${name}`,
     remove: (name: string) => `Remove ${name}`,
+    removed: (name: string) => `${name} removed`,
+    undo: "Undo",
   },
   share: {
     import: "Import…",
