@@ -13,7 +13,6 @@ const TEXT_PAIRS = [
   ["--board-ink", "--board"],
   ["--on-red", "--red"],
   ["--on-red", "--red-pressed"],
-  ["--board-ink", "--board-deep"],
 ] as const;
 const UI_PAIRS = [
   // at least 3

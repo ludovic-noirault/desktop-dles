@@ -7,7 +7,6 @@
   --muted: #5c6065;
   --rule: #8b8f94;
   --board: #56687a;
-  --board-deep: #3f4f5f;
   --board-ink: #ffffff;
   /* Fills and graphics only. Red text uses --red-ink. */
   --red: #d42a1f;
@@ -38,7 +37,6 @@
     --muted: #a4a7ab;
     --rule: #6f7377;
     --board: #36424f;
-    --board-deep: #262f39;
     --board-ink: #f4f3ef;
     --red-ink: #f2574b;
     --error: #ff8a80;

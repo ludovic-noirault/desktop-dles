@@ -137,19 +137,21 @@ export function RoutineProvider({ children }: { children: ReactNode }) {
 
   if (failed)
     return (
-      <div className="splash splash-page" role="alert">
-        <p>{strings.loadError}</p>
-        <div className="actions">
-          <button
-            type="button"
-            className="primary"
-            onClick={() => {
-              setFailed(false);
-              setAttempt((n) => n + 1);
-            }}
-          >
-            {strings.loadRetry}
-          </button>
+      <div className="splash" role="alert">
+        <div className="splash-page">
+          <p>{strings.loadError}</p>
+          <div className="actions">
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                setFailed(false);
+                setAttempt((n) => n + 1);
+              }}
+            >
+              {strings.loadRetry}
+            </button>
+          </div>
         </div>
       </div>
     );
