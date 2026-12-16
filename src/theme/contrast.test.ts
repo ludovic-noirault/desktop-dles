@@ -21,6 +21,8 @@ const UI_PAIRS = [
   ["--focus", "--paper"],
   ["--focus", "--board"],
   ["--focus", "--desk"],
+  // The edge of the starter pad's stubs, which are buttons.
+  ["--muted", "--desk"],
   ["--disabled-ink", "--paper"],
   ["--disabled-border", "--paper"],
   ["--rule", "--paper"],

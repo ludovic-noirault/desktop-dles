@@ -773,11 +773,10 @@ button.primary {
   border-radius: 0;
   background: none;
 }
+/* Paper alone is under 3:1 on the desk, so each stub keeps a muted edge: the
+   ragged shape in --muted, with the fill cut 1.5 px inside it. */
 .pad-mark {
-  flex: 1;
-  height: 12px;
-  background: var(--stub);
-  clip-path: polygon(
+  --teeth: polygon(
     0 0,
     100% 0,
     100% 60%,
@@ -788,13 +787,26 @@ button.primary {
     15% 100%,
     0 60%
   );
+  position: relative;
+  flex: 1;
+  height: 12px;
+  background: var(--muted);
+  clip-path: var(--teeth);
 }
-.pad-stub[aria-current="step"] .pad-mark {
+.pad-mark::after {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  background: var(--stub);
+  clip-path: var(--teeth);
+}
+.pad-stub[aria-current="step"] .pad-mark,
+.pad-stub[aria-current="step"] .pad-mark::after {
   background: var(--ink);
 }
 .pad-stub.torn .pad-mark {
-  height: 4px;
-  clip-path: polygon(0 0, 100% 0, 100% 40%, 75% 100%, 45% 30%, 20% 100%, 0 50%);
+  --teeth: polygon(0 0, 100% 0, 100% 40%, 75% 100%, 45% 30%, 20% 100%, 0 50%);
+  height: 5px;
 }
 /* The sheets stack down-right; a torn sheet lifts behind the stubs, so the
    stack clips its top edge only. */
