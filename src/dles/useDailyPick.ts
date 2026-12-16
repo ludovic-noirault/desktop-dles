@@ -12,7 +12,12 @@ import type { GameInfo } from "./catalog";
 import { fetchCatalogHtml, fetchGamePageHtml } from "./client";
 import { createDailyPick } from "./dailyPick";
 import { visiblePick, withPickInfo } from "./pick";
-import { pickLoadReducer } from "./pickLoad";
+import {
+  type PickLoadEvent,
+  pickLoadReducer,
+  pickLoadView,
+  startingPickLoad,
+} from "./pickLoad";
 
 // One instance per app session: it owns the per-day catalog cache and the
 // page request queue. Lazy because the database opens asynchronously.
@@ -28,10 +33,19 @@ function dailyPick() {
   return instance;
 }
 
+// A null pick is a failure unless the catalog had nothing left to draw.
+function outcomeOf(
+  day: string,
+  pick: StoredPick | null,
+  exhausted: boolean,
+): PickLoadEvent {
+  if (pick) return { type: "picked", day, pick };
+  return exhausted ? { type: "exhausted", day } : { type: "failed", day };
+}
+
 export function useDailyPick() {
   const { state, games, refresh } = useRoutine();
   const day = state.day;
-  const [stored, setStored] = useState<StoredPick | null>(null);
   const [info, setInfo] = useState<ReadonlyMap<string, GameInfo>>(new Map());
   const [busy, setBusy] = useState(false);
   // Read at call time so a change of routine does not redraw the pick.
@@ -41,30 +55,20 @@ export function useDailyPick() {
   dayRef.current = day;
   // Set synchronously before any await so two clicks in one frame run once.
   const busyRef = useRef(false);
-  const [load, loadEvent] = useReducer(pickLoadReducer, {
-    busy: false,
-    failed: false,
-  });
-  // The catalog answered but offers nothing new: neither a pick nor a failure.
-  const [exhausted, setExhausted] = useState(false);
+  const [load, loadEvent] = useReducer(pickLoadReducer, day, startingPickLoad);
   // Bumped by retry: the load effect reruns for the same day.
   const [attempt, setAttempt] = useState(0);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` only reruns the load (Retry)
   useEffect(() => {
-    // Yesterday's pick must not show while today's loads.
-    setStored(null);
     let cancelled = false;
-    loadEvent("start");
+    // A new day resets the state, so yesterday's outcome never shows on today.
+    loadEvent({ type: "start", day });
     (async () => {
       const api = await dailyPick();
       const loaded = await api.load(day, gamesRef.current);
       if (cancelled) return;
-      // A null pick is a failure unless the catalog had nothing left to draw.
-      const empty = !loaded && api.isExhausted(day);
-      loadEvent(loaded || empty ? "loaded" : "error");
-      setExhausted(empty);
-      setStored(loaded);
+      loadEvent(outcomeOf(day, loaded, api.isExhausted(day)));
       setInfo((prev) => withPickInfo(prev, loaded));
       const filled = await api.fillSynopses(gamesRef.current, day);
       if (!cancelled) {
@@ -72,7 +76,7 @@ export function useDailyPick() {
       }
     })().catch((error) => {
       console.error(error);
-      if (!cancelled) loadEvent("error");
+      if (!cancelled) loadEvent({ type: "failed", day });
     });
     return () => {
       cancelled = true;
@@ -111,25 +115,22 @@ export function useDailyPick() {
         const next = await api.another(startDay, gamesRef.current);
         // The day changed meanwhile: that result belongs to a past day.
         if (dayRef.current !== startDay) return;
-        setStored(next);
-        setExhausted(next === null && api.isExhausted(startDay));
+        loadEvent(outcomeOf(startDay, next, api.isExhausted(startDay)));
         setInfo((prev) => withPickInfo(prev, next));
       }),
     [run],
   );
 
-  const pick = useMemo(
-    () => visiblePick(stored?.day === day ? stored : null, games),
-    [stored, day, games],
-  );
+  const view = pickLoadView(load, day);
+  const pick = useMemo(() => visiblePick(view.pick, games), [view.pick, games]);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   return {
     pick,
     info,
     busy,
-    failed: load.failed,
-    loading: load.busy,
-    exhausted,
+    failed: view.failed,
+    loading: view.loading,
+    exhausted: view.exhausted,
     add,
     another,
     retry,
