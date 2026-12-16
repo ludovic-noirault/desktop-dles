@@ -119,10 +119,16 @@ no application code; the TypeScript check would run on every launch for a one-ti
   2. Delete those four rows under the same condition.
   On a fresh install both run. On Ludo's database, which has history, neither does. A user who installed an
   earlier version and never answered a game gets the pad, which is intended. Rows in `daily_pick` or
-  `daily_pick_skip` do not count as history. A user who renamed, reordered away or replaced a seeded game
-  falls outside the condition and keeps the list, which is intended.
+  `daily_pick_skip` do not count as history. A user who renamed or replaced a seeded game falls
+  outside the condition and keeps the list, which is intended. Reordering alone does not: the migration
+  does not check `position`, so the four rows still match.
 - **When the pad shows.** At launch, when `settings.starter` is `due`. "Start" and "Skip" set it to `done`.
   "Show starter picks" opens a pad without changing the key, and closing that pad leaves it `done`.
+  A click on a game in the sidebar while the pad is open acts as Start (the key goes to `done`, the pad
+  closes), then selects that game so it shows in the panel.
+- **Known edge: Undo after a sidebar pick.** Undo on a pad page whose game was added through the sidebar
+  pick removes the game, but the pick stays "added" for the day. The pick card does not come back until
+  tomorrow.
 - **Where the pad lives.** "Overlay" in Ludo's words means the pad takes the game panel's place, as in
   design C: nothing covers the sidebar, which stays live (list, pick, footer). No layer over the whole
   window.

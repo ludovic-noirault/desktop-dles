@@ -234,10 +234,11 @@ DELETE FROM games WHERE EXISTS (SELECT 1 FROM settings WHERE key = 'starter');
   - [ ] Another one turns the page to a game of the same family; Next moves on; the stubs lead back to any page.
   - [ ] Try shows the game in the panel with the pad folded; Add from the header adds it and returns to the pad; Back to the picks returns without adding.
   - [ ] Adding today's pick from the sidebar while the pad shows the same game: the page reads Added.
+  - [ ] With the pad open and games in the list, clicking a game closes the pad and opens that game.
   - [ ] Start with 2 games: the routine opens on its first game; a relaunch opens the routine, not the pad.
   - [ ] Quit with the pad open and one game added: the relaunch shows a new pad, without that game.
   - [ ] Skip with nothing added: the welcome shows "Show starter picks", which opens a new pad.
-  - [ ] Wi-Fi off before launch: the pad opens on shipped games, without loved counts.
+  - [ ] Wi-Fi off before launch: `StartupGate` first shows the offline page; after "Continue anyway" the pad opens on shipped games, without loved counts.
   - [ ] Reduced motion: every motion is a plain swap. Dark mode reads well. Keyboard: Tab reaches every control with an ink focus ring.
   - [ ] Quit, put the three database files back, launch: Ludo's routine and streaks are unchanged and no pad shows.
 - [ ] **Step 4: Commit** `docs: record the starter picks check`, then `/reviewee` and `open-pr`.
