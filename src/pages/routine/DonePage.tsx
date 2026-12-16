@@ -47,6 +47,7 @@ export function DonePage({
               {strings.done.title}
             </h2>
             <p className="done-streak">
+              {/* Yesterday's value: the streak before today counted. */}
               <Flip value={dayStreak} from={dayStreak - 1} animate={flips} />
               <span className="done-unit">
                 {strings.done.daysInARow(dayStreak)}

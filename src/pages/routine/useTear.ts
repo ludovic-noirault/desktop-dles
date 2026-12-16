@@ -4,6 +4,8 @@ import type { DayOutcome } from "../../routine/routine";
 export type TearPhase = "idle" | "tearing" | "broken-tearing";
 
 // Safety net: a missed `animationend` must never leave the torn sheet on top.
+// It must stay above the longest tear in styles.css: `tear-snag` (600ms) and
+// `tear-off` (560ms), or the net would cut the animation short.
 const TEAR_TIMEOUT_MS = 1200;
 
 /** The tear plays only when the routine ends while the page is open, never on a reopened day. */
@@ -45,6 +47,8 @@ export function useTear(outcome: DayOutcome): {
     if (phase === "idle") return;
     const end = () => setPhase("idle");
     const onEnd = (e: AnimationEvent) => {
+      // Only the sheet's own keyframes (`tear-off`, `tear-snag` in styles.css);
+      // other animations on the page also bubble `animationend` up to window.
       if (e.animationName.startsWith("tear-")) end();
     };
     window.addEventListener("animationend", onEnd);
