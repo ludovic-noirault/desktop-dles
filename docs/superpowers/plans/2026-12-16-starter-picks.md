@@ -145,7 +145,7 @@ DELETE FROM games WHERE EXISTS (SELECT 1 FROM settings WHERE key = 'starter');
   - `export function swapGame(source: StarterSource, family: Family, exclude: ReadonlySet<string>, rng?: () => number): StarterGame | null`: `exclude` also holds every key shown in this pad.
   - `export function isAdded(page: StarterGame, routine: Game[]): boolean`: by URL key.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `sourceFromLoved splits the top 20 from ranks 21 to 120`, on 130 generated entries: 20 known, 100 unusual, rank 121 dropped.
   - `drawPad lays out three known then two unusual`.
   - `drawPad skips excluded keys and never repeats a game`.
@@ -153,10 +153,10 @@ DELETE FROM games WHERE EXISTS (SELECT 1 FROM settings WHERE key = 'starter');
   - `swapGame stays in its family and returns null when the family is exhausted`.
   - `a page whose game is in the routine reads as added`, with the routine URL spelled differently (`www.`, trailing `/`).
   - `every shipped game has a valid https URL and a unique key`, with 10 known and 6 unusual.
-- [ ] **Step 2: Run** `pnpm vitest run src/dles/starter.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `starter.ts`** with an injectable `rng` (default `Math.random`), as `drawPick` does. **Write `starterFallback.ts`** from the top of dles.gg's `games` array on the day of the build: 10 games from the top 20, 6 from ranks 21 to 120, names, URLs and up to 3 categories copied, no description, no count.
-- [ ] **Step 4: Run** the same command. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(dles): draw the starter pad`.
+- [x] **Step 2: Run** `pnpm vitest run src/dles/starter.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `starter.ts`** with an injectable `rng` (default `Math.random`), as `drawPick` does. **Write `starterFallback.ts`** from the top of dles.gg's `games` array on the day of the build: 10 games from the top 20, 6 from ranks 21 to 120, names, URLs and up to 3 categories copied, no description, no count.
+- [x] **Step 4: Run** the same command. Expected: PASS.
+- [x] **Step 5: Commit** `feat(dles): draw the starter pad`.
 
 ### Task 5: Pad state and loading
 
