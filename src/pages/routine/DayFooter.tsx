@@ -5,6 +5,8 @@ type Props = {
   total: number;
   // An empty routine has nothing to count.
   hideCounter?: boolean;
+  // A broken day: the closed page says the streak ends, so the footer stays silent about it.
+  hideStreak?: boolean;
   dayStreak: number;
   endedStreak: number;
   offline: boolean;
@@ -14,6 +16,7 @@ export function DayFooter({
   finished,
   total,
   hideCounter,
+  hideStreak,
   dayStreak,
   endedStreak,
   offline,
@@ -22,7 +25,7 @@ export function DayFooter({
     <footer className="day-foot">
       <p className="foot-line">
         {!hideCounter && <span>{strings.aside.counter(finished, total)}</span>}
-        <span>{strings.aside.dayStreak(dayStreak)}</span>
+        {!hideStreak && <span>{strings.aside.dayStreak(dayStreak)}</span>}
       </p>
       {endedStreak >= 2 && (
         <p className="foot-ended">{strings.aside.newStreak(endedStreak)}</p>

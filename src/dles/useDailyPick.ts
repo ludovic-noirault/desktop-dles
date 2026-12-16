@@ -128,6 +128,7 @@ export function useDailyPick() {
     info,
     busy,
     failed: load.failed,
+    loading: load.busy,
     exhausted,
     add,
     another,

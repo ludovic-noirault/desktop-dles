@@ -61,6 +61,7 @@ export function RoutinePage() {
     info,
     busy: pickBusy,
     failed: pickFailed,
+    loading: pickLoading,
     exhausted: pickExhausted,
     add,
     another,
@@ -324,6 +325,7 @@ export function RoutinePage() {
       finished={finishedCount}
       total={total}
       hideCounter={total === 0}
+      hideStreak={outcome === "closed"}
       dayStreak={dayStreak}
       endedStreak={endedStreak}
       offline={!online}
@@ -430,7 +432,9 @@ export function RoutinePage() {
               onFocusOut={hideBubble}
             />
           )}
-          {!pick && pickFailed && <PickUnavailable onRetry={retry} />}
+          {!pick && pickFailed && (
+            <PickUnavailable onRetry={retry} busy={pickLoading} />
+          )}
           {!pick && pickExhausted && <PickExhausted />}
           {bubble && bubbleText?.synopsis && (
             <SynopsisBubble

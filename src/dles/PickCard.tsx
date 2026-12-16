@@ -19,7 +19,14 @@ type Props = {
 };
 
 // dles.gg did not answer: the card says so and offers another try.
-export function PickUnavailable({ onRetry }: { onRetry(): void }) {
+export function PickUnavailable({
+  onRetry,
+  busy,
+}: {
+  onRetry(): void;
+  busy: boolean;
+}) {
+  const retry = useRefocus(busy);
   return (
     <section className="pick-card unavailable">
       <p className="pick-label">
@@ -29,7 +36,16 @@ export function PickUnavailable({ onRetry }: { onRetry(): void }) {
       <p className="pick-error" role="status">
         {strings.pick.unavailable}
       </p>
-      <button type="button" className="pick-retry" onClick={onRetry}>
+      <button
+        type="button"
+        className="pick-retry"
+        ref={retry.ref}
+        disabled={busy}
+        onClick={(e) => {
+          retry.mark(e);
+          onRetry();
+        }}
+      >
         {strings.pick.retry}
       </button>
     </section>
