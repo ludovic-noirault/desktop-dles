@@ -8,7 +8,12 @@ export async function getStarter(db: Db): Promise<StarterState> {
   const rows = await db.select<{ value: string }>(
     "SELECT value FROM settings WHERE key = 'starter'",
   );
-  return rows[0] ? (rows[0].value as "due" | "done") : null;
+  if (!rows[0]) return null;
+  const { value } = rows[0];
+  if (value !== "due" && value !== "done") {
+    throw new Error(`Unknown starter state: ${value}`);
+  }
+  return value;
 }
 
 // Upsert: an existing install has no 'starter' row to update.

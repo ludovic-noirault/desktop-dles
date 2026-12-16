@@ -66,3 +66,9 @@ test("setStarterDone marks it done", async () => {
   await setStarterDone(noRow);
   expect(await getStarter(noRow)).toBe("done");
 });
+
+test("an unknown starter value throws", async () => {
+  const db = createTestDb();
+  await db.execute("UPDATE settings SET value = 'later' WHERE key = 'starter'");
+  await expect(getStarter(db)).rejects.toThrow("later");
+});
