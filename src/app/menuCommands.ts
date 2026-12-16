@@ -48,10 +48,17 @@ export function routeCommand(
 ): MenuCommand | null {
   if (ANYWHERE.has(command)) return command;
   if (!ctx.onRoutine) return null;
-  // The panel shows the pick, not the routine's current game: answering would
-  // write a status the player never chose. Reload acts on the panel, so a
-  // trial counts as a game even with an empty routine.
-  if (ctx.trying && (command === "finished" || command === "ignore"))
+  // The panel shows the trial, not the routine's current game: answering would
+  // write a status the player never chose, and moving would shift the
+  // selection behind the trial with no visible effect. Reload acts on the
+  // panel, so a trial counts as a game even with an empty routine.
+  if (
+    ctx.trying &&
+    (command === "finished" ||
+      command === "ignore" ||
+      command === "next" ||
+      command === "previous")
+  )
     return null;
   // Reload acts on the panel; every other command needs the routine's current game.
   if (RELOAD.has(command)) return ctx.hasGame || ctx.trying ? command : null;

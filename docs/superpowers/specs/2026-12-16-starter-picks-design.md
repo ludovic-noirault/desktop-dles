@@ -126,6 +126,8 @@ no application code; the TypeScript check would run on every launch for a one-ti
   "Show starter picks" opens a pad without changing the key, and closing that pad leaves it `done`.
   A click on a game in the sidebar while the pad is open acts as Start (the key goes to `done`, the pad
   closes), then selects that game so it shows in the panel.
+- **Menu during a trial.** The menu's next and previous are ignored during any trial (the pick of the day or
+  a pad page), like finished and ignore: they moved the routine's selection behind the trial with no visible effect.
 - **Known edge: Undo after a sidebar pick.** Undo on a pad page whose game was added through the sidebar
   pick removes the game, but the pick stays "added" for the day. The pick card does not come back until
   tomorrow.
