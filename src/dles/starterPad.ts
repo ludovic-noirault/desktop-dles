@@ -1,5 +1,6 @@
 import type { Game } from "../routine/types";
 import { gameUrlKey, type LovedGame } from "./catalog";
+import { indexOfGame } from "./pick";
 import {
   drawPad,
   isAdded,
@@ -79,9 +80,8 @@ export function canAdd(
 }
 
 export function gameToUndo(page: StarterGame, routine: Game[]): Game | null {
-  const key = gameUrlKey(page.url);
-  if (key === null) return null;
-  return routine.find((game) => gameUrlKey(game.url) === key) ?? null;
+  const i = indexOfGame(routine, page.url);
+  return i < 0 ? null : routine[i];
 }
 
 export async function loadSource(

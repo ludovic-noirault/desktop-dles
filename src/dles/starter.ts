@@ -1,5 +1,6 @@
 import type { Game } from "../routine/types";
 import { gameUrlKey, type LovedGame } from "./catalog";
+import { indexOfGame } from "./pick";
 import { STARTER_FALLBACK } from "./starterFallback";
 
 export type Family = "known" | "unusual";
@@ -93,6 +94,5 @@ export function swapGame(
 }
 
 export function isAdded(page: StarterGame, routine: Game[]): boolean {
-  const key = gameUrlKey(page.url);
-  return key !== null && routine.some((g) => gameUrlKey(g.url) === key);
+  return indexOfGame(routine, page.url) >= 0;
 }

@@ -179,14 +179,14 @@ export function useStarter(routine: Game[]) {
 
   // Whether "Another one" has a game left for each page, with the exclusions
   // `another` applies.
+  const pages = state.status === "ready" ? state.pages : null;
+  const shown = state.status === "ready" ? state.shown : null;
   const swappable = useMemo(() => {
-    if (state.status !== "ready" || !source) return [];
+    if (!pages || !shown || !source) return [];
     const exclude = keysOf(routine, pickUrl);
-    for (const key of state.shown) exclude.add(key);
-    return state.pages.map(
-      (page) => swapGame(source, page.family, exclude) !== null,
-    );
-  }, [state, source, routine, pickUrl]);
+    for (const key of shown) exclude.add(key);
+    return pages.map((page) => swapGame(source, page.family, exclude) !== null);
+  }, [pages, shown, source, routine, pickUrl]);
 
   const finish = useCallback(async () => {
     await setStarterDone(await getDb());

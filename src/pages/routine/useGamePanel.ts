@@ -145,8 +145,7 @@ export function useGamePanel(args: {
   );
 
   const reloadCurrent = (blocking: boolean) => {
-    const [id, url] =
-      showTrial && trial ? [PICK_VIEW_ID, trial.url] : [game?.id, game?.url];
+    const [id, url] = trial ? [PICK_VIEW_ID, trial.url] : [game?.id, game?.url];
     if (id !== undefined && url)
       reloadGame(id, url, blocking).catch(console.error);
   };
