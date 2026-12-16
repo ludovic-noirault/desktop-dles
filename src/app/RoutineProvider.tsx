@@ -137,7 +137,7 @@ export function RoutineProvider({ children }: { children: ReactNode }) {
 
   if (failed)
     return (
-      <div className="splash" role="alert">
+      <div className="splash splash-page" role="alert">
         <p>{strings.loadError}</p>
         <div className="actions">
           <button
@@ -180,7 +180,13 @@ function Loaded({ loaded, children }: { loaded: Loaded; children: ReactNode }) {
     setRows(next.rows);
     setLifetimes(next.lifetimes);
     // `sync` gets the launch value; the `shuffle` state mirrors the DB for the checkbox.
-    dispatch({ type: "sync", games: next.games, shuffle: loaded.shuffle });
+    // Statuses come from the database: a game restored by Undo must keep today's answer.
+    dispatch({
+      type: "sync",
+      games: next.games,
+      shuffle: loaded.shuffle,
+      statuses: statusesOn(next.rows, stateRef.current.day),
+    });
   }, [loaded.shuffle]);
 
   const answer = useCallback(async (clicked: DayStatus) => {
