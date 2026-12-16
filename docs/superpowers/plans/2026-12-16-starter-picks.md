@@ -97,18 +97,18 @@ DELETE FROM games WHERE EXISTS (SELECT 1 FROM settings WHERE key = 'starter');
   - `export type LovedGame = CatalogGame & { description: string | null; categories: string[]; loved: number };`
   - `export function parseLovedGames(html: string): LovedGame[]`: sorted by `loved` descending, ties in page order.
 
-- [ ] **Step 1: Extend `home.html`.** Add a push holding `"games":[...]` before `allGames`, with: Wordle (`loved_by` 259, `categories` `"Logic, Words, Wordle & co., NYT"`), Globle (179), an entry with an `http://` URL, an entry whose URL has Globle's key, an entry with `loved_by` missing, an entry with a `description` of `null`. Keep the existing `allGames` entries untouched.
-- [ ] **Step 2: Write the failing tests:**
+- [x] **Step 1: Extend `home.html`.** Add a push holding `"games":[...]` before `allGames`, with: Wordle (`loved_by` 259, `categories` `"Logic, Words, Wordle & co., NYT"`), Globle (179), an entry with an `http://` URL, an entry whose URL has Globle's key, an entry with `loved_by` missing, an entry with a `description` of `null`. Keep the existing `allGames` entries untouched.
+- [x] **Step 2: Write the failing tests:**
   - `parseLovedGames reads loved counts, categories and descriptions`: Wordle first with `loved: 259`, `categories: ["Logic", "Words", "Wordle & co.", "NYT"]`.
   - `parseLovedGames drops invalid URLs and duplicate keys, keeping the first`.
   - `parseLovedGames reads a missing loved_by as 0 and a null description as null`.
   - `parseLovedGames sorts by loved, ties in page order`.
   - `parseLovedGames returns [] without a games array`, using a page with only `allGames`: the `"games":[` marker must not match inside `"allGames":[`.
   - `parseCatalog is unchanged by the games array`: the existing `parseCatalog` assertions still pass on the extended fixture.
-- [ ] **Step 3: Run** `pnpm vitest run src/dles/catalog.test.ts`. Expected: FAIL.
-- [ ] **Step 4: Implement `parseLovedGames`** next to `parseCatalog`, failing closed like it (any parse error gives `[]`). Same slug, name and URL rules as `parseCatalog`.
-- [ ] **Step 5: Run** the same command. Expected: PASS.
-- [ ] **Step 6: Commit** `feat(dles): parse loved counts from the dles.gg home page`.
+- [x] **Step 3: Run** `pnpm vitest run src/dles/catalog.test.ts`. Expected: FAIL.
+- [x] **Step 4: Implement `parseLovedGames`** next to `parseCatalog`, failing closed like it (any parse error gives `[]`). Same slug, name and URL rules as `parseCatalog`.
+- [x] **Step 5: Run** the same command. Expected: PASS.
+- [x] **Step 6: Commit** `feat(dles): parse loved counts from the dles.gg home page`.
 
 ### Task 3: One catalog request for the pick and the pad
 

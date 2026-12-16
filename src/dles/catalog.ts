@@ -51,6 +51,65 @@ function sliceArray(text: string, start: number): string | null {
   return null;
 }
 
+export type LovedGame = CatalogGame & {
+  description: string | null;
+  categories: string[];
+  loved: number;
+};
+
+// The home page's `games` array, ranked by how many visitors loved each game.
+// The marker keeps its opening quote, so it matches neither "allGames" nor
+// "pickOfTheWeekGames".
+export function parseLovedGames(html: string): LovedGame[] {
+  const page = flightText(html);
+  const marker = '"games":[';
+  const at = page.indexOf(marker);
+  if (at < 0) return [];
+  try {
+    const slice = sliceArray(page, at + marker.length - 1);
+    if (slice === null) return [];
+    const raw: unknown = JSON.parse(slice);
+    if (!Array.isArray(raw)) return [];
+    const seen = new Set<string>();
+    const games: LovedGame[] = [];
+    for (const entry of raw) {
+      if (typeof entry !== "object" || entry === null) continue;
+      const { slug, name, url, description, categories, loved_by } =
+        entry as Record<string, unknown>;
+      if (typeof slug !== "string" || !/^[a-z0-9-]+$/.test(slug)) continue;
+      if (typeof name !== "string" || name.trim() === "") continue;
+      if (typeof url !== "string") continue;
+      const key = gameUrlKey(url);
+      if (key === null || seen.has(key)) continue;
+      seen.add(key);
+      games.push({
+        slug,
+        name: name.trim(),
+        url,
+        description: text(description),
+        categories:
+          typeof categories === "string"
+            ? categories
+                .split(",")
+                .map((c) => c.trim())
+                .filter((c) => c !== "")
+            : [],
+        loved:
+          typeof loved_by === "number" && Number.isFinite(loved_by)
+            ? loved_by
+            : 0,
+      });
+    }
+    // Array.prototype.sort is stable, so ties keep the page order.
+    return games.sort((a, b) => b.loved - a.loved);
+  } catch {
+    return [];
+  }
+}
+
+const text = (value: unknown): string | null =>
+  typeof value === "string" && value.trim() !== "" ? value.trim() : null;
+
 export function parseCatalog(html: string): CatalogGame[] {
   const text = flightText(html);
   const marker = '"allGames":[';
@@ -79,9 +138,6 @@ export function parseCatalog(html: string): CatalogGame[] {
     return [];
   }
 }
-
-const text = (value: unknown): string | null =>
-  typeof value === "string" && value.trim() !== "" ? value.trim() : null;
 
 const ENTITIES: Record<string, string> = {
   "&amp;": "&",
