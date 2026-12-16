@@ -331,7 +331,7 @@ const UI_PAIRS = [["--focus", "--paper"], ["--rule", "--paper"]]; // at least 3
 
 - [x] **Step 1: Restyle the splash, offline page, install error, update offer, Settings › Updates and the two dialogs** in the world. Text buttons keep their text, errors use `--error`, and the `.note` paragraph reads in `--muted`.
 - [x] **Step 2: Draw the icon:** a tear-off calendar page on the slate board, red weekday band, a heavy numeral. It must read at 32 px. Commit the SVG as the source.
-- [x] **Step 3: Run `pnpm tauri icon src-tauri/icons/source/icon.svg`** and keep the full generated set, so no default Tauri raster remains (call 19).
+- [x] **Step 3: Run `pnpm tauri icon src-tauri/icons/source/icon.svg`** and keep the desktop set, so no default Tauri raster remains (call 19). Drop the `src-tauri/icons/ios/` and `src-tauri/icons/android/` folders: the bundle lists only desktop icons (Ludo, 2026-12-16).
 - [x] **Step 4: Check the splash and offline page** (Wi-Fi off at launch) and the dialogs in `pnpm tauri dev`. Check the icon with `pnpm tauri build --debug`, opened from `src-tauri/target/debug/bundle/macos/`.
 - [x] **Step 5: Run the gates and commit** `feat(design): restyle startup, updates, dialogs and the app icon`.
 
