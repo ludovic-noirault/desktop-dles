@@ -23,18 +23,6 @@ async function build(onCommand: (c: MenuCommand) => void) {
     });
   const separator = () => PredefinedMenuItem.new({ item: "Separator" });
 
-  const app = await Submenu.new({
-    text: strings.appName,
-    items: [
-      await PredefinedMenuItem.new({ item: { About: null } }),
-      await separator(),
-      await PredefinedMenuItem.new({ item: "Hide" }),
-      await PredefinedMenuItem.new({ item: "HideOthers" }),
-      await PredefinedMenuItem.new({ item: "ShowAll" }),
-      await separator(),
-      await PredefinedMenuItem.new({ item: "Quit" }),
-    ],
-  });
   // Predefined items keep copy and paste working in a focused game page.
   const edit = await Submenu.new({
     text: strings.menu.edit,
@@ -71,15 +59,37 @@ async function build(onCommand: (c: MenuCommand) => void) {
       await PredefinedMenuItem.new({ item: "CloseWindow" }),
     ],
   });
-  const menu = await Menu.new({ items: [app, edit, game, window] });
-  await menu.setAsAppMenu();
+  if (isMac()) {
+    // The app submenu holds macOS-only items (About, Hide, Quit); the system menu bar shows it first.
+    const app = await Submenu.new({
+      text: strings.appName,
+      items: [
+        await PredefinedMenuItem.new({ item: { About: null } }),
+        await separator(),
+        await PredefinedMenuItem.new({ item: "Hide" }),
+        await PredefinedMenuItem.new({ item: "HideOthers" }),
+        await PredefinedMenuItem.new({ item: "ShowAll" }),
+        await separator(),
+        await PredefinedMenuItem.new({ item: "Quit" }),
+      ],
+    });
+    const menu = await Menu.new({ items: [app, edit, game, window] });
+    await menu.setAsAppMenu();
+  } else {
+    // Windows and Linux have no system menu bar: the menu hangs off the window, and its
+    // accelerators are the shortcuts.
+    const menu = await Menu.new({ items: [edit, game, window] });
+    await menu.setAsWindowMenu();
+  }
 }
 
-/** Builds the native app menu once per app start; macOS only until the Windows menu exists. */
+/**
+ * Builds the native menu once per app start. The menu carries the keyboard shortcuts on every
+ * platform, so nothing returns early on non-macOS systems.
+ */
 export function installAppMenu(
   onCommand: (c: MenuCommand) => void,
 ): Promise<void> {
-  if (!isMac()) return Promise.resolve();
   installed ??= build(onCommand);
   return installed;
 }
