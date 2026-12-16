@@ -8,7 +8,8 @@
       "!src-tauri/gen",
       "!src-tauri/icons",
       "!docs",
-      "!.impeccable"
+      "!.impeccable",
+      "!DESIGN.md"
     ]
   }
 }

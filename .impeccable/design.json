@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T05:48:49Z",
+  "title": "Design System: Desktop Dles",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Newsprint",
+        "canonical": "#fbfaf7",
+        "tonalRamp": [
+          "#1b1c1e",
+          "#3a3b3d",
+          "#6a6e73",
+          "#8b8f94",
+          "#c7c7c7",
+          "#e4e3df",
+          "#f2f1ed",
+          "#fbfaf7"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#141414",
+        "tonalRamp": [
+          "#141414",
+          "#2a2a2a",
+          "#3f3f3f",
+          "#5c6065",
+          "#8b8f94",
+          "#b5b6b8",
+          "#d9d9d9",
+          "#ecebe6"
+        ]
+      },
+      "calendar-red": {
+        "role": "primary",
+        "displayName": "Calendar Red",
+        "canonical": "#d42a1f",
+        "tonalRamp": [
+          "#4a0f0b",
+          "#76170f",
+          "#9f1f17",
+          "#d42a1f",
+          "#e5584d",
+          "#f2574b",
+          "#f7a39c",
+          "#fbd9d6"
+        ]
+      },
+      "board": {
+        "role": "neutral",
+        "displayName": "Slate Board",
+        "canonical": "#56687a",
+        "tonalRamp": [
+          "#1f2830",
+          "#36424f",
+          "#46566a",
+          "#56687a",
+          "#7a8a9a",
+          "#a0adba",
+          "#c6cfd8",
+          "#e6eaee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-date": {
+        "displayName": "Display date",
+        "purpose": "The day number on the page, 150 px."
+      },
+      "display-title": {
+        "displayName": "Display title",
+        "purpose": "Game name in the panel header, caps."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page and dialog titles, caps."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Counts and streaks in the footer."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Board binding with the app name."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The game list and reading text."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Button and link text."
+      }
+    },
+    "shadows": [
+      {
+        "name": "paper-lift",
+        "value": "0 1px 0 rgb(0 0 0 / 0.15), 0 10px 18px rgb(0 0 0 / 0.18)",
+        "purpose": "Lifts the page and dialogs off the board."
+      },
+      {
+        "name": "pop",
+        "value": "0 4px 16px rgb(0 0 0 / 0.25)",
+        "purpose": "Synopsis bubble."
+      }
+    ],
+    "motion": [
+      {
+        "name": "plate-slide",
+        "value": "200ms ease-out",
+        "purpose": "The reversed plate moving between rows."
+      },
+      {
+        "name": "pick-turn",
+        "value": "240ms ease-out",
+        "purpose": "Pick of the day swap."
+      },
+      {
+        "name": "tear-off",
+        "value": "560ms ease-out",
+        "purpose": "The page tearing off at routine end; none under reduced motion."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Header action",
+      "kind": "custom",
+      "refersTo": "action-header",
+      "description": "Outlined ink button in the panel header.",
+      "html": "<button class=\"ds-act\">Reload</button>",
+      "css": ".ds-act{height:40px;padding:0 14px;border:1.5px solid #141414;border-radius:4px;background:transparent;color:#141414;font:600 15px Barlow,system-ui,sans-serif}.ds-act:hover{background:#ecebe6}.ds-act:focus-visible{outline:2px solid #141414;outline-offset:3px}.ds-act:active{background:#141414;color:#fbfaf7}"
+    },
+    {
+      "name": "Finished button",
+      "kind": "button",
+      "refersTo": "action-header-go",
+      "description": "The single red primary action.",
+      "html": "<button class=\"ds-go\">Finished</button>",
+      "css": ".ds-go{height:40px;padding:0 14px;border:1.5px solid #d42a1f;border-radius:4px;background:#d42a1f;color:#fff;font:600 15px Barlow,system-ui,sans-serif}.ds-go:hover{background:#9f1f17;border-color:#9f1f17}.ds-go:focus-visible{outline:2px solid #141414;outline-offset:3px}.ds-go:active{background:#9f1f17}"
+    },
+    {
+      "name": "Current game row",
+      "kind": "custom",
+      "refersTo": "game-row-current",
+      "description": "The reversed plate marking the current game.",
+      "html": "<div class=\"ds-row\"><span>4</span><span>Wordle</span><span>12</span></div>",
+      "css": ".ds-row{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;height:38px;padding:0 10px;border-radius:4px;background:#141414;color:#fbfaf7;font:400 15px Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Pick action",
+      "kind": "button",
+      "refersTo": "pick-action",
+      "description": "Labelled ink-outline button under the pick heading.",
+      "html": "<button class=\"ds-pick\">Add to routine</button>",
+      "css": ".ds-pick{padding:6px 9px;border:1.5px solid #141414;border-radius:4px;background:transparent;color:#141414;font:600 13px Barlow,system-ui,sans-serif}.ds-pick:hover{background:#ecebe6}.ds-pick:focus-visible{outline:2px solid #141414;outline-offset:3px}.ds-pick:active{background:#141414;color:#fbfaf7}"
+    },
+    {
+      "name": "Day head",
+      "kind": "custom",
+      "refersTo": "page",
+      "description": "Weekday, heavy day number and month on the newsprint page.",
+      "html": "<div class=\"ds-page\"><div class=\"ds-wd\">TUESDAY</div><div class=\"ds-day\">16</div></div>",
+      "css": ".ds-page{padding:18px 22px;background:#fbfaf7;color:#141414;border-radius:0 0 3px 3px;box-shadow:0 1px 0 rgb(0 0 0 / .15),0 10px 18px rgb(0 0 0 / .18);font-family:'Barlow Condensed',Barlow,system-ui,sans-serif}.ds-wd{color:#d42a1f;font-weight:800;font-size:20px;letter-spacing:.2em}.ds-day{font-weight:800;font-size:150px;line-height:.86;letter-spacing:-.02em}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Page-a-Day Calendar",
+    "overview": "Each routine day is one page of a tear-off calendar. Today's date owns the top of the sidebar, the games are the day's entries, and answering the last game tears the page off onto tomorrow. A slate cardboard board binds the window's left edge with the stubs of torn pages along its top; below it hangs a near-white newsprint page in black ink. The build confirms this: `.routine aside` is the board, `.page` is the paper with a single lifted shadow, `.stubs` is a strip of twelve clipped remnants.\n\nThe mood is a warm ritual with a character of its own, never a cold pro tool and never loud gamification. Heavy condensed numerals carry the date, counts and streaks; text stays in a plain humanist sans. Appearance follows the system: the same world renders light (newsprint) and dark (charcoal newsprint, off-white ink, a deeper board, the same red).\n\nRejected by the contract: a neutral source-list sidebar, system type, one accent blue with check icons, cream paper, confetti.",
+    "keyCharacteristics": [
+      "Slate board, near-white paper, black ink. Calendar red is rationed.",
+      "Condensed display numerals at 24 to 150 px; one 15 px text size in the list.",
+      "The current game is a reversed ink plate that slides between rows.",
+      "Motion is paper only: the tear and the page turn, short, unbounced, a plain swap under reduced motion.",
+      "The game webview owns the right side; no app element overlaps it."
+    ],
+    "rules": [
+      {
+        "name": "The Rationed Red Rule",
+        "body": "Red appears on the weekday, the ticks and Finished, nowhere else. The position label \"Game 4 of 8\" is ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Token Not Opacity Rule",
+        "body": "Secondary and disabled text use a muted or disabled token with a measured contrast pair; never an opacity on text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Focus Rule",
+        "body": "Focus is drawn in ink (off-white in dark), never in a blue.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Lift Rule",
+        "body": "Only paper sits above the board, and it takes the paper lift. Controls never carry a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "- **Do** keep colour in `src/tokens.css` and add a contrast pair for any new text token.",
+      "- **Do** carry numerals (dates, counts, streaks) in Barlow Condensed 800, and words in Barlow.",
+      "- **Do** keep red to the weekday, the ticks and the Finished action.",
+      "- **Do** keep a game's own name casing in headings, except the panel header where caps are specified.",
+      "- **Do** move only paper (tear, page turn) in 150 to 560 ms with no bounce, and swap plainly under `prefers-reduced-motion`.",
+      "- **Do** keep the game webview free of any overlapping app element, tooltips included."
+    ],
+    "donts": [
+      "- **Don't** use opacity to mute or disable text.",
+      "- **Don't** draw focus in blue or add a second accent hue.",
+      "- **Don't** box the pick or nest bordered cards inside the page.",
+      "- **Don't** use confetti, bounce or celebratory gamification.",
+      "- **Don't** add shadows to controls."
+    ]
+  }
+}
