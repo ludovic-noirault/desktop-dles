@@ -11,6 +11,7 @@ fn main() {
             "export_games",
             "dles_catalog",
             "dles_game_page",
+            "set_theme",
         ])),
     )
     .expect("failed to run tauri-build");

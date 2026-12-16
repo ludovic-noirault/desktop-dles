@@ -253,7 +253,7 @@ const UI_PAIRS = [["--focus", "--paper"], ["--rule", "--paper"]]; // at least 3
 **Files:** decided by the spike; at most `src/app/appMenu.ts`, or `src-tauri/Cargo.toml` with `src-tauri/src/lib.rs` and a new `src-tauri/src/shortcuts.rs`.
 
 - [ ] **Step 1: Prepare a throwaway spike commit** on `spike/windows-keys` from this branch. Under `cfg(windows)`, path A sets the same menu with `setAsWindowMenu()`. Path B registers the eight accelerators from Rust with `tauri-plugin-global-shortcut`: register on `WindowEvent::Focused(true)`, unregister on `false`, and emit the command to the `ui` webview with `emit_to(EventTarget::webview("ui"), "menu-command", id)`. An env var `DLES_KEYS=menu|shortcut` picks the path. Check the plugin's Rust API on docs.rs first.
-- [ ] **Step 2: Ludo runs both paths on his Windows machine** (`pnpm install`, `pnpm tauri dev`), with a game page focused. He reports three things: does each shortcut act, do Ctrl+R and F5 reach WebView2 instead, and does the menu bar look acceptable. This step waits for him.
+- [x] **Step 2: Ludo runs both paths on his Windows machine** (`pnpm install`, `pnpm tauri dev`), with a game page focused. He reports three things: does each shortcut act, do Ctrl+R and F5 reach WebView2 instead, and does the menu bar look acceptable. This step waits for him.
 - [ ] **Step 3: Implement the chosen path on `feat/design-pass`** and delete the spike branch. Path B adds `tauri-plugin-global-shortcut` to `Cargo.toml` only, with no JS package and no capability change. Add `src-tauri` unit tests for the accelerator list if Rust holds one.
 - [ ] **Step 4: Run the gates; the `windows-check` workflow runs on the pull request. Commit** `feat(keyboard): bring the shortcuts to Windows`.
 
@@ -372,7 +372,7 @@ Added on 2026-12-15 at Ludo's request. Runs before Task 16 step 1, so `DESIGN.md
 - Strings: `settings.appearance = "Appearance"`, `settings.themeSystem = "System"`, `settings.themeLight = "Light"`, `settings.themeDark = "Dark"`.
 
 - [ ] **Step 1: Write the failing tests:** `getThemeChoice` returns `"system"` on an empty table and on an unknown value, and `setThemeChoice` then `getThemeChoice` round-trips each choice; `parse_theme` maps the three inputs and rejects `"blue"`.
-- [ ] **Step 2: Implement** the repo functions, the Rust command (registered in `generate_handler!`, no capability change) and `applyTheme`. Apply the stored choice at launch, next to the sidebar width.
+- [ ] **Step 2: Implement** the repo functions, the Rust command (registered in `generate_handler!`, listed in the `build.rs` app manifest, granted by `allow-set-theme` in `capabilities/ui.json`) and `applyTheme`. Apply the stored choice at launch, next to the sidebar width.
 - [ ] **Step 3: Add the control** to Settings: a radio group of three, styled as one segmented control on the newsprint sheet, keyboard operable (arrows move between options), saved and applied on change.
 - [ ] **Step 4: Check on screen** that the `ui` page follows the window theme through `prefers-color-scheme`. If it does not, add `:root[data-theme]` overrides in `tokens.css` driven by the same choice, and say so in the report.
 - [ ] **Step 5: Run the gates and commit** `feat(settings): choose the theme, or follow the system`.

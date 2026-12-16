@@ -155,7 +155,9 @@ became calls 22 and 23.
     The choice is stored in the `settings` table under the key `theme` and applied at launch. It is applied
     to the main window through a Rust command that calls `Window::set_theme`, so the title bar, the native
     menus and the `ui` page follow it. The JS `setTheme` is not used: its permission
-    (`core:window:allow-set-theme`) is not in `core:default`, and the capability file stays unchanged.
+    (`core:window:allow-set-theme`) is not in `core:default` and would grant every window operation of that
+    plugin permission. Instead `set_theme` joins the app manifest in `build.rs` and the `ui` capability
+    gains `allow-set-theme` alone; `"webviews": ["ui"]` stays as it is.
     Game pages that honour `prefers-color-scheme` are expected to follow the window (inferred, to check on
     screen). The app never forces a theme inside a game page.
 

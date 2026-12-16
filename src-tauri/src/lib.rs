@@ -2,6 +2,7 @@ mod blocking;
 mod dles;
 mod games;
 mod sharing;
+mod theme;
 
 use tauri::webview::WebviewBuilder;
 use tauri::window::WindowBuilder;
@@ -56,7 +57,8 @@ pub fn run() {
             games::close_game,
             sharing::export_games,
             dles::dles_catalog,
-            dles::dles_game_page
+            dles::dles_game_page,
+            theme::set_theme
         ])
         .setup(|app| {
             blocking::init(app.handle());

@@ -15,6 +15,7 @@
     "allow-export-games",
     "allow-dles-catalog",
     "allow-dles-game-page",
+    "allow-set-theme",
     "sql:default",
     "sql:allow-load",
     "sql:allow-select",

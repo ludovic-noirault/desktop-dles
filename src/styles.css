@@ -1405,3 +1405,60 @@ button.link {
 .settings li.drop-after {
   box-shadow: 0 2px 0 var(--red);
 }
+
+.theme-choice {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 2px dotted var(--rule);
+}
+.theme-choice fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.theme-choice legend {
+  padding: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.theme-segments {
+  display: inline-flex;
+  margin-top: 0.5rem;
+  border: 2px solid var(--ink);
+}
+.theme-segments label {
+  position: relative;
+  display: block;
+}
+.theme-segments label + label {
+  border-left: 2px solid var(--ink);
+}
+/* The native radio stays in the tab order and carries the arrow keys; the label is the visible control. */
+.settings .settings-scroll .theme-segments input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.theme-segments span {
+  display: block;
+  padding: 0.4rem 1rem;
+  font-weight: 600;
+}
+.theme-segments input:checked + span {
+  background: var(--plate);
+  color: var(--plate-ink);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.theme-segments input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

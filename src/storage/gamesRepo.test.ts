@@ -7,12 +7,14 @@ import {
   addGames,
   getShuffle,
   getSidebarWidth,
+  getThemeChoice,
   listGames,
   removeGame,
   restoreGame,
   saveOrder,
   setShuffle,
   setSidebarWidth,
+  setThemeChoice,
   updateGame,
 } from "./gamesRepo";
 import { createTestDb } from "./testDb";
@@ -176,4 +178,19 @@ test("sidebar width is null on a fresh database, then saved and updated", async 
   expect(await getSidebarWidth(db)).toBe(300);
   await setSidebarWidth(db, 260);
   expect(await getSidebarWidth(db)).toBe(260);
+});
+
+test("theme choice reads as system when missing or unknown", async () => {
+  expect(await getThemeChoice(db)).toBe("system");
+  await db.execute(
+    "INSERT INTO settings (key, value) VALUES ('theme', 'blue')",
+  );
+  expect(await getThemeChoice(db)).toBe("system");
+});
+
+test("theme choice round-trips each choice", async () => {
+  for (const choice of ["dark", "light", "system"] as const) {
+    await setThemeChoice(db, choice);
+    expect(await getThemeChoice(db)).toBe(choice);
+  }
 });

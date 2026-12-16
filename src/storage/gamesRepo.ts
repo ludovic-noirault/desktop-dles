@@ -114,3 +114,23 @@ export async function setSidebarWidth(db: Db, width: number): Promise<void> {
     [String(width)],
   );
 }
+
+export type ThemeChoice = "system" | "light" | "dark";
+
+export async function getThemeChoice(db: Db): Promise<ThemeChoice> {
+  const rows = await db.select<{ value: string }>(
+    "SELECT value FROM settings WHERE key = 'theme'",
+  );
+  const value = rows[0]?.value;
+  return value === "light" || value === "dark" ? value : "system";
+}
+
+export async function setThemeChoice(
+  db: Db,
+  choice: ThemeChoice,
+): Promise<void> {
+  await db.execute(
+    "INSERT INTO settings (key, value) VALUES ('theme', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+    [choice],
+  );
+}
