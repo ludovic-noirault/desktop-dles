@@ -228,17 +228,18 @@ DELETE FROM games WHERE EXISTS (SELECT 1 FROM settings WHERE key = 'starter');
 
 - [x] **Step 1: Update the four docs**, one or two lines each.
 - [x] **Step 2: Run every gate**: `pnpm test && pnpm lint && pnpm build` and `(cd src-tauri && cargo test && cargo clippy -- -D warnings)`. Expected: all PASS.
-- [ ] **Step 3: Ludo runs the macOS checklist** with `pnpm tauri dev`, the app quit and `desktop-dles.db` with its `-wal` and `-shm` files moved out of `~/Library/Application Support/io.github.ludovicnoirault.desktopdles/` first. Each item ticked here by him:
-  - [ ] Fresh launch: the pad shows "Finding games…", then three well-known pages and two unusual, each with categories, description and a loved count.
-  - [ ] Add tears the page off and the game appears in the sidebar list; Undo takes it back out.
-  - [ ] Another one turns the page to a game of the same family; Next moves on; the stubs lead back to any page.
-  - [ ] Try shows the game in the panel with the pad folded; Add from the header adds it and returns to the pad; Back to the picks returns without adding.
-  - [ ] Adding today's pick from the sidebar while the pad shows the same game: the page reads Added.
-  - [ ] With the pad open and games in the list, clicking a game closes the pad and opens that game.
-  - [ ] Start with 2 games: the routine opens on its first game; a relaunch opens the routine, not the pad.
-  - [ ] Quit with the pad open and one game added: the relaunch shows a new pad, without that game.
-  - [ ] Skip with nothing added: the welcome shows "Show starter picks", which opens a new pad.
-  - [ ] Wi-Fi off before launch: `StartupGate` first shows the offline page; after "Continue anyway" the pad opens on shipped games, without loved counts.
-  - [ ] Reduced motion: every motion is a plain swap. Dark mode reads well. Keyboard: Tab reaches every control with an ink focus ring.
-  - [ ] Quit, put the three database files back, launch: Ludo's routine and streaks are unchanged and no pad shows.
+- [x] **Step 3: Ludo runs the macOS checklist** with `pnpm tauri dev`, the app quit and `desktop-dles.db` with its `-wal` and `-shm` files moved out of `~/Library/Application Support/io.github.ludovicnoirault.desktopdles/` first. Each item ticked here by him:
+  - [x] Fresh launch: the pad shows "Finding games…", then three well-known pages and two unusual, each with categories, description and a loved count.
+  - [x] Add tears the page off and the game appears in the sidebar list; Undo takes it back out.
+  - [x] Another one turns the page to a game of the same family; Next moves on; the stubs lead back to any page.
+  - [x] Try shows the game in the panel with the pad folded; Add from the header adds it and returns to the pad; Back to the picks returns without adding.
+  - [x] Adding today's pick from the sidebar while the pad shows the same game: the page reads Added.
+  - [x] With the pad open and games in the list, clicking a game closes the pad and opens that game.
+  - [x] Start with 2 games: the routine opens on its first game; a relaunch opens the routine, not the pad.
+  - [x] Quit with the pad open and one game added: the relaunch shows a new pad, without that game.
+  - [x] Skip with nothing added: the welcome shows "Show starter picks", which opens a new pad.
+  - [x] Wi-Fi off before launch: `StartupGate` first shows the offline page; after "Continue anyway" the pad opens on shipped games, without loved counts.
+  - [x] Reduced motion: every motion is a plain swap. Dark mode reads well. Keyboard: Tab reaches every control with an ink focus ring.
+  - [x] Quit, put the three database files back, launch: Ludo's routine and streaks are unchanged and no pad shows.
+  - Checked by Ludo on macOS, 2026-12-16: all twelve items pass. The "N added" label, the stub edge and the dark sheet are kept as built.
 - [ ] **Step 4: Commit** `docs: record the starter picks check`, then `/reviewee` and `open-pr`.
