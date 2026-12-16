@@ -119,13 +119,13 @@ DELETE FROM games WHERE EXISTS (SELECT 1 FROM settings WHERE key = 'starter');
 - Consumes: `parseLovedGames`, `LovedGame` (Task 2).
 - Produces: `createDailyPick(deps)` gains `lovedGames(day: string): Promise<LovedGame[] | null>`; null on a fetch failure, like `catalogFor`.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `lovedGames and load share one catalog request`: with a counting `fetchCatalog`, `Promise.all([api.load(day, []), api.lovedGames(day)])` calls it once.
   - `lovedGames is null when the catalog fetch fails, and the next call asks again`.
-- [ ] **Step 2: Run** `pnpm vitest run src/dles/dailyPick.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Cache the raw HTML promise per day** instead of the parsed catalog; `catalogFor` and `lovedGames` each parse from it. The failure rule of the current cache stays.
-- [ ] **Step 4: Run** the same command. Expected: PASS, the existing tests included.
-- [ ] **Step 5: Commit** `refactor(dles): share the day's catalog page between the pick and the pad`.
+- [x] **Step 2: Run** `pnpm vitest run src/dles/dailyPick.test.ts`. Expected: FAIL.
+- [x] **Step 3: Cache the raw HTML promise per day** instead of the parsed catalog; `catalogFor` and `lovedGames` each parse from it. The failure rule of the current cache stays.
+- [x] **Step 4: Run** the same command. Expected: PASS, the existing tests included.
+- [x] **Step 5: Commit** `refactor(dles): share the day's catalog page between the pick and the pad`.
 
 ### Task 4: Drawing the pad
 

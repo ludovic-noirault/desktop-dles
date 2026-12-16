@@ -16,8 +16,10 @@ import {
   type CatalogGame,
   type GameInfo,
   gameUrlKey,
+  type LovedGame,
   parseCatalog,
   parseGamePage,
+  parseLovedGames,
 } from "./catalog";
 import { drawPick, synopsisTargets } from "./pick";
 
@@ -30,22 +32,28 @@ export type DlesDeps = {
 
 export function createDailyPick(deps: DlesDeps) {
   const { db, fetchCatalog, fetchGamePage, rng } = deps;
-  let catalogCache: { day: string; promise: Promise<CatalogGame[]> } | null =
-    null;
+  let catalogCache: { day: string; promise: Promise<string> } | null = null;
   const loading = new Map<string, Promise<StoredPick | null>>();
 
-  // Concurrent callers share one request and a success stays cached for the
-  // day. A failure is dropped as soon as it settles, so the next call (Retry)
-  // asks dles.gg again.
-  function catalogFor(day: string): Promise<CatalogGame[] | null> {
+  // The pick and the pad parse the same home page, so one request serves both.
+  // Concurrent callers share it and a success stays cached for the day. A
+  // failure is dropped as soon as it settles, so the next call (Retry) asks
+  // dles.gg again.
+  function homeFor(day: string): Promise<string> {
     if (catalogCache?.day !== day) {
-      const entry = { day, promise: fetchCatalog().then(parseCatalog) };
+      const entry = { day, promise: fetchCatalog() };
       catalogCache = entry;
       entry.promise.catch(() => {
         if (catalogCache === entry) catalogCache = null;
       });
     }
-    return catalogCache.promise.catch(() => null);
+    return catalogCache.promise;
+  }
+
+  function catalogFor(day: string): Promise<CatalogGame[] | null> {
+    return homeFor(day)
+      .then(parseCatalog)
+      .catch(() => null);
   }
 
   // Days whose catalog loaded but left no game to draw: not a dles.gg failure.
@@ -142,6 +150,12 @@ export function createDailyPick(deps: DlesDeps) {
       );
       loading.set(day, promise);
       return promise;
+    },
+
+    lovedGames(day: string): Promise<LovedGame[] | null> {
+      return homeFor(day)
+        .then(parseLovedGames)
+        .catch(() => null);
     },
 
     async another(day: string, routine: Game[]): Promise<StoredPick | null> {

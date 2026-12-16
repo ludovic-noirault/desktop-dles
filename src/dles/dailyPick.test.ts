@@ -302,3 +302,26 @@ test("load draws a pick for an empty routine", async () => {
   const { dles } = setup();
   expect(await dles.load(day, [])).toMatchObject({ slug: "wordle" });
 });
+
+describe("lovedGames", () => {
+  test("lovedGames and load share one catalog request", async () => {
+    const { dles, fetchCatalog } = setup();
+    const [, loved] = await Promise.all([
+      dles.load(day, []),
+      dles.lovedGames(day),
+    ]);
+    expect(fetchCatalog).toHaveBeenCalledTimes(1);
+    expect(loved?.length).toBeGreaterThan(0);
+  });
+
+  test("lovedGames is null when the catalog fetch fails, and the next call asks again", async () => {
+    const fetchCatalog = vi
+      .fn<() => Promise<string>>()
+      .mockImplementationOnce(boom)
+      .mockResolvedValue(home);
+    const { dles } = setup({ fetchCatalog });
+    expect(await dles.lovedGames(day)).toBeNull();
+    expect((await dles.lovedGames(day))?.length).toBeGreaterThan(0);
+    expect(fetchCatalog).toHaveBeenCalledTimes(2);
+  });
+});
