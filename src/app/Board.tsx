@@ -12,6 +12,7 @@ export function Board({
   pageClass,
   sheet,
   stub,
+  settingsLink = true,
 }: {
   children: ReactNode;
   // Extra classes of the page that hangs below the binding.
@@ -20,6 +21,8 @@ export function Board({
   sheet?: ReactNode;
   // A broken tear leaves a ragged strip of today's paper under the binding.
   stub?: boolean;
+  // Off on the Settings page, where the link would point at itself.
+  settingsLink?: boolean;
 }) {
   const { state } = useRoutine();
   return (
@@ -27,9 +30,11 @@ export function Board({
       <div className="binding">
         <span className="binding-name">{strings.appName}</span>
         <span className="binding-year">{dayParts(state.day).year}</span>
-        <Link to="/settings" className="binding-link">
-          {strings.nav.settings}
-        </Link>
+        {settingsLink && (
+          <Link to="/settings" className="binding-link">
+            {strings.nav.settings}
+          </Link>
+        )}
       </div>
       <div className="stubs" aria-hidden="true">
         {Array.from({ length: STUB_COUNT }, (_, i) => (

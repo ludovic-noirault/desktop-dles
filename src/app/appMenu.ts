@@ -76,8 +76,8 @@ async function build(onCommand: (c: MenuCommand) => void) {
     const menu = await Menu.new({ items: [app, edit, game, window] });
     await menu.setAsAppMenu();
   } else {
-    // Windows and Linux have no system menu bar: the menu hangs off the window, and its
-    // accelerators are the shortcuts.
+    // Windows has no system menu bar: the menu hangs off the window, and its
+    // accelerators are the shortcuts. Linux takes the same path, not verified.
     const menu = await Menu.new({ items: [edit, game, window] });
     await menu.setAsWindowMenu();
   }
@@ -110,6 +110,10 @@ export async function popupReloadMenu(
     text: strings.routine.reloadUnblocked,
     action: () => onCommand("reload-unblocked"),
   }).then((item) => Menu.new({ items: [item] }));
-  const [menu, inset] = await Promise.all([reloadMenu, pageInset()]);
+  const [menu, inset] = await Promise.all([
+    reloadMenu,
+    // Without the inset the popup still opens, a few pixels off (Rust degrades the same way).
+    pageInset().catch(() => 0),
+  ]);
   await menu.popup(new LogicalPosition(at.x, at.y + inset));
 }

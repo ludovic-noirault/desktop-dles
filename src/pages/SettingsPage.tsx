@@ -68,6 +68,9 @@ export function SettingsPage() {
 
   const [undo, setUndo] = useState<{ id: number; name: string } | null>(null);
   const undoFocus = useRef<number | null>(null);
+  const undoButton = useRef<HTMLButtonElement>(null);
+  // Set after a removal: the Undo button takes the focus the removed row held.
+  const focusUndoButton = useRef(false);
 
   const [busy, setBusy] = useState(false);
   // The ref blocks a second click in the same tick, before `busy` re-renders.
@@ -91,6 +94,12 @@ export function SettingsPage() {
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (!undo || busy || !focusUndoButton.current) return;
+    undoButton.current?.focus();
+    focusUndoButton.current = false;
+  }, [undo, busy]);
 
   useEffect(() => {
     if (!undo) return;
@@ -197,14 +206,20 @@ export function SettingsPage() {
       await removeGame(db, g.id, dayKey(new Date()));
       await closeGame(g.id).catch(console.error);
     }).then((ok) => {
-      if (ok) setUndo({ id: g.id, name: g.name });
+      if (ok) {
+        focusUndoButton.current = true;
+        setUndo({ id: g.id, name: g.name });
+      }
     });
   };
 
-  const onUndo = (id: number) => {
-    undoFocus.current = id;
-    write((db) => restoreGame(db, id)).then((ok) => {
-      if (!ok) undoFocus.current = null;
+  const onUndo = (restored: { id: number; name: string }) => {
+    undoFocus.current = restored.id;
+    write((db) => restoreGame(db, restored.id)).then((ok) => {
+      if (ok) return;
+      undoFocus.current = null;
+      // `write` cleared the line; a failed restore must leave Undo available.
+      setUndo(restored);
     });
   };
 
@@ -223,7 +238,7 @@ export function SettingsPage() {
 
   return (
     <div className="settings-world">
-      <Board pageClass="settings-page">
+      <Board pageClass="settings-page" settingsLink={false}>
         <main className="settings">
           <Link to="/" className="settings-back">
             {strings.settings.back}
@@ -234,7 +249,11 @@ export function SettingsPage() {
               label={strings.share.import}
               icon={LogIn}
               ref={importButton}
-              onClick={() => setImporting(true)}
+              onClick={() => {
+                // An import reorders the list: a stale Undo could restore into it.
+                setUndo(null);
+                setImporting(true);
+              }}
             />
             <IconButton
               label={strings.share.export}
@@ -401,8 +420,9 @@ export function SettingsPage() {
                 <span>{strings.settings.removed(undo.name)}</span>
                 <button
                   type="button"
+                  ref={undoButton}
                   disabled={busy}
-                  onClick={() => onUndo(undo.id)}
+                  onClick={() => onUndo(undo)}
                 >
                   {strings.settings.undo}
                 </button>
