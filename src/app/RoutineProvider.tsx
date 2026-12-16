@@ -36,13 +36,11 @@ import { type Db, openDb } from "../storage/db";
 import {
   getShuffle,
   getSidebarWidth,
-  getThemeChoice,
   listGames,
   setSidebarWidth,
 } from "../storage/gamesRepo";
 import { strings } from "../strings";
 import { DEFAULT_SIDEBAR_WIDTH } from "./sidebarWidth";
-import { applyTheme } from "./theme";
 
 // A second openDb() opens a new pool on which the plugin skips migrations.
 let dbPromise: Promise<Db> | undefined;
@@ -119,8 +117,6 @@ export function RoutineProvider({ children }: { children: ReactNode }) {
       const db = await getDb();
       const { games, shuffle, rows, lifetimes, sidebarWidth } =
         await loadAll(db);
-      // A failed theme call leaves the window on the system theme; it must not stop the app.
-      getThemeChoice(db).then(applyTheme).catch(console.error);
       // StrictMode runs this twice; the cancelled run must not shuffle again.
       if (!cancelled) {
         const today = dayKey(new Date());

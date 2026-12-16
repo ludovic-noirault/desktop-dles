@@ -2,10 +2,12 @@ import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { installAppMenu } from "./app/appMenu";
-import { RoutineProvider } from "./app/RoutineProvider";
+import { getDb, RoutineProvider } from "./app/RoutineProvider";
+import { applyTheme } from "./app/theme";
 import { emitMenuCommand } from "./app/useMenuCommands";
 import { router } from "./router";
 import { StartupGate } from "./startup/StartupGate";
+import { getThemeChoice } from "./storage/gamesRepo";
 import "./tokens.css";
 import "./fonts.css";
 import "./styles.css";
@@ -19,6 +21,10 @@ const preventFileDrag = (event: DragEvent) => {
 };
 window.addEventListener("dragover", preventFileDrag);
 window.addEventListener("drop", preventFileDrag);
+
+// The stored theme is applied before any screen renders, so a forced Light or Dark never flashes
+// the system theme. A failure here leaves the system theme and must not stop the app.
+getDb().then(getThemeChoice).then(applyTheme).catch(console.error);
 
 installAppMenu(emitMenuCommand).catch(console.error);
 
