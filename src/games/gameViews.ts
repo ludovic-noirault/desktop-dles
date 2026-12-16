@@ -5,6 +5,8 @@ export type PanelBounds = {
   y: number;
   width: number;
   height: number;
+  // `window.innerHeight` when measured.
+  viewportHeight: number;
 };
 
 // View id of the pick being tried. SQLite AUTOINCREMENT ids start at 1, so

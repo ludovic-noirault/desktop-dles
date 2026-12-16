@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import {
   GripVertical,
   LogIn,
@@ -14,6 +15,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Board } from "../app/Board";
 import { dropIndex } from "../app/dragOrder";
 import { IconButton } from "../app/IconButton";
 import { getDb, useRoutine } from "../app/RoutineProvider";
@@ -27,12 +29,17 @@ import type { Db } from "../storage/db";
 import {
   addGame,
   removeGame,
+  restoreGame,
   saveOrder,
   setShuffle,
   updateGame,
 } from "../storage/gamesRepo";
 import { strings } from "../strings";
 import { UpdateSection } from "../update/UpdateSection";
+import { ThemeSetting } from "./settings/ThemeSetting";
+
+// How long the undo line stays after a removal.
+const UNDO_MS = 10_000;
 
 export function SettingsPage() {
   const { games, shuffle, refresh } = useRoutine();
@@ -59,6 +66,12 @@ export function SettingsPage() {
   const [exporting, setExporting] = useState(false);
   const exportButton = useRef<HTMLButtonElement>(null);
 
+  const [undo, setUndo] = useState<{ id: number; name: string } | null>(null);
+  const undoFocus = useRef<number | null>(null);
+  const undoButton = useRef<HTMLButtonElement>(null);
+  // Set after a removal: the Undo button takes the focus the removed row held.
+  const focusUndoButton = useRef(false);
+
   const [busy, setBusy] = useState(false);
   // The ref blocks a second click in the same tick, before `busy` re-renders.
   const inFlight = useRef(false);
@@ -66,6 +79,8 @@ export function SettingsPage() {
   const write = async (change: (db: Db) => Promise<void>): Promise<boolean> => {
     if (inFlight.current) return false;
     inFlight.current = true;
+    // Any other write ends the undo window.
+    setUndo(null);
     setBusy(true);
     try {
       await change(await getDb());
@@ -81,6 +96,18 @@ export function SettingsPage() {
   };
 
   useEffect(() => {
+    if (!undo || busy || !focusUndoButton.current) return;
+    undoButton.current?.focus();
+    focusUndoButton.current = false;
+  }, [undo, busy]);
+
+  useEffect(() => {
+    if (!undo) return;
+    const timer = window.setTimeout(() => setUndo(null), UNDO_MS);
+    return () => window.clearTimeout(timer);
+  }, [undo]);
+
+  useEffect(() => {
     if (editingId !== null) editNameInput.current?.focus();
     else if (lastEdited.current !== null)
       editButtons.current.get(lastEdited.current)?.focus();
@@ -93,6 +120,13 @@ export function SettingsPage() {
     if (refocus.current === null || busy) return;
     handles.current.get(refocus.current)?.focus();
     refocus.current = null;
+  });
+
+  // The restored row exists only after the refresh; put the focus on its Edit button.
+  useEffect(() => {
+    if (undoFocus.current === null || busy) return;
+    editButtons.current.get(undoFocus.current)?.focus();
+    undoFocus.current = null;
   });
 
   const reorder = (from: number, to: number) => {
@@ -167,6 +201,28 @@ export function SettingsPage() {
     });
   };
 
+  const onRemove = (g: Game) => {
+    write(async (db) => {
+      await removeGame(db, g.id, dayKey(new Date()));
+      await closeGame(g.id).catch(console.error);
+    }).then((ok) => {
+      if (ok) {
+        focusUndoButton.current = true;
+        setUndo({ id: g.id, name: g.name });
+      }
+    });
+  };
+
+  const onUndo = (restored: { id: number; name: string }) => {
+    undoFocus.current = restored.id;
+    write((db) => restoreGame(db, restored.id)).then((ok) => {
+      if (ok) return;
+      undoFocus.current = null;
+      // `write` cleared the line; a failed restore must leave Undo available.
+      setUndo(restored);
+    });
+  };
+
   const onAdd = (e: FormEvent) => {
     e.preventDefault();
     if (!checkUrl(url, setError)) return;
@@ -181,178 +237,219 @@ export function SettingsPage() {
   };
 
   return (
-    <main className="settings">
-      <div className="settings-head">
-        <h2 className="settings-title">{strings.settings.title}</h2>
-        <IconButton
-          label={strings.share.import}
-          icon={LogIn}
-          ref={importButton}
-          onClick={() => setImporting(true)}
-        />
-        <IconButton
-          label={strings.share.export}
-          icon={LogOut}
-          ref={exportButton}
-          disabled={games.length === 0}
-          onClick={() => setExporting(true)}
-        />
-      </div>
-      <ul>
-        {games.map((g, i) => (
-          <li
-            key={g.id}
-            ref={(el) => {
-              if (el) rows.current.set(g.id, el);
-              else rows.current.delete(g.id);
-            }}
-            className={
-              drag && drag.from !== drag.to && drag.to === i
-                ? drag.to > drag.from
-                  ? "drop-after"
-                  : "drop-before"
-                : undefined
-            }
-          >
-            {editingId === g.id ? (
-              <form
-                className="edit-form"
-                onSubmit={(e) => onSave(e, g)}
-                onKeyDown={(e) => e.key === "Escape" && !busy && stopEdit()}
-                noValidate
-              >
-                <input
-                  ref={editNameInput}
-                  required
-                  value={editName}
-                  disabled={busy}
-                  onChange={(e) => setEditName(e.target.value)}
-                  placeholder={strings.settings.namePlaceholder}
-                  aria-label={strings.settings.namePlaceholder}
-                />
-                <input
-                  required
-                  type="url"
-                  value={editUrl}
-                  disabled={busy}
-                  onChange={(e) => setEditUrl(e.target.value)}
-                  placeholder={strings.settings.urlPlaceholder}
-                  aria-label={strings.settings.urlPlaceholder}
-                  aria-invalid={editError}
-                />
-                <button type="submit" disabled={busy || !editName.trim()}>
-                  {strings.settings.save}
-                </button>
-                <button type="button" disabled={busy} onClick={stopEdit}>
-                  {strings.settings.cancel}
-                </button>
-                {editError && <p role="alert">{strings.settings.invalidUrl}</p>}
-              </form>
-            ) : (
-              <>
-                <IconButton
-                  label={strings.settings.reorder(g.name)}
-                  icon={GripVertical}
-                  className="drag-handle"
+    <div className="settings-world">
+      <Board pageClass="settings-page" settingsLink={false}>
+        <main className="settings">
+          <Link to="/" className="settings-back">
+            {strings.settings.back}
+          </Link>
+          <div className="settings-head">
+            <h2 className="settings-title">{strings.settings.title}</h2>
+            <IconButton
+              label={strings.share.import}
+              icon={LogIn}
+              ref={importButton}
+              onClick={() => {
+                // An import reorders the list: a stale Undo could restore into it.
+                setUndo(null);
+                setImporting(true);
+              }}
+            />
+            <IconButton
+              label={strings.share.export}
+              icon={LogOut}
+              ref={exportButton}
+              disabled={games.length === 0}
+              onClick={() => setExporting(true)}
+            />
+          </div>
+          <div className="settings-scroll">
+            <ul>
+              {games.map((g, i) => (
+                <li
+                  key={g.id}
                   ref={(el) => {
-                    if (el) handles.current.set(g.id, el);
-                    else handles.current.delete(g.id);
+                    if (el) rows.current.set(g.id, el);
+                    else rows.current.delete(g.id);
                   }}
-                  disabled={busy}
-                  onPointerDown={(e) => startDrag(e, i)}
-                  onPointerMove={moveDrag}
-                  onPointerUp={endDrag}
-                  onPointerCancel={() => setDrag(null)}
-                  onLostPointerCapture={() => setDrag(null)}
-                  onKeyDown={(e) => onHandleKey(e, i)}
-                />
-                <span className="game-title">
-                  <strong>{g.name}</strong>
-                  <span>{g.url}</span>
-                </span>
-                <IconButton
-                  label={strings.settings.remove(g.name)}
-                  icon={Trash2}
-                  disabled={busy}
-                  onClick={() =>
-                    write(async (db) => {
-                      await removeGame(db, g.id, dayKey(new Date()));
-                      await closeGame(g.id).catch(console.error);
-                    })
+                  className={
+                    drag && drag.from !== drag.to && drag.to === i
+                      ? drag.to > drag.from
+                        ? "drop-after"
+                        : "drop-before"
+                      : undefined
                   }
-                />
-                <IconButton
-                  label={strings.settings.editGame(g.name)}
-                  icon={Pencil}
-                  ref={(el) => {
-                    if (el) editButtons.current.set(g.id, el);
-                    else editButtons.current.delete(g.id);
-                  }}
+                >
+                  {editingId === g.id ? (
+                    <form
+                      className="edit-form"
+                      onSubmit={(e) => onSave(e, g)}
+                      onKeyDown={(e) =>
+                        e.key === "Escape" && !busy && stopEdit()
+                      }
+                      noValidate
+                    >
+                      <IconButton
+                        label={strings.settings.reorder(g.name)}
+                        icon={GripVertical}
+                        className="drag-handle"
+                        disabled
+                      />
+                      <span className="game-title">
+                        <input
+                          ref={editNameInput}
+                          required
+                          value={editName}
+                          disabled={busy}
+                          onChange={(e) => setEditName(e.target.value)}
+                          placeholder={strings.settings.namePlaceholder}
+                          aria-label={strings.settings.namePlaceholder}
+                        />
+                        <input
+                          required
+                          type="url"
+                          value={editUrl}
+                          disabled={busy}
+                          onChange={(e) => setEditUrl(e.target.value)}
+                          placeholder={strings.settings.urlPlaceholder}
+                          aria-label={strings.settings.urlPlaceholder}
+                          aria-invalid={editError}
+                        />
+                      </span>
+                      <button type="submit" disabled={busy || !editName.trim()}>
+                        {strings.settings.save}
+                      </button>
+                      <button type="button" disabled={busy} onClick={stopEdit}>
+                        {strings.settings.cancel}
+                      </button>
+                      {editError && (
+                        <p role="alert">{strings.settings.invalidUrl}</p>
+                      )}
+                    </form>
+                  ) : (
+                    <>
+                      <IconButton
+                        label={strings.settings.reorder(g.name)}
+                        icon={GripVertical}
+                        className="drag-handle"
+                        ref={(el) => {
+                          if (el) handles.current.set(g.id, el);
+                          else handles.current.delete(g.id);
+                        }}
+                        disabled={busy}
+                        onPointerDown={(e) => startDrag(e, i)}
+                        onPointerMove={moveDrag}
+                        onPointerUp={endDrag}
+                        onPointerCancel={() => setDrag(null)}
+                        onLostPointerCapture={() => setDrag(null)}
+                        onKeyDown={(e) => onHandleKey(e, i)}
+                      />
+                      <span className="game-title">
+                        <strong>{g.name}</strong>
+                        <span>{g.url}</span>
+                      </span>
+                      <IconButton
+                        label={strings.settings.editGame(g.name)}
+                        icon={Pencil}
+                        ref={(el) => {
+                          if (el) editButtons.current.set(g.id, el);
+                          else editButtons.current.delete(g.id);
+                        }}
+                        disabled={busy}
+                        onClick={() => startEdit(g)}
+                      />
+                      <IconButton
+                        label={strings.settings.remove(g.name)}
+                        icon={Trash2}
+                        className="remove"
+                        disabled={busy}
+                        onClick={() => onRemove(g)}
+                      />
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+
+            <form onSubmit={onAdd} noValidate>
+              <input
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={strings.settings.namePlaceholder}
+                aria-label={strings.settings.namePlaceholder}
+              />
+              <input
+                required
+                type="url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder={strings.settings.urlPlaceholder}
+                aria-label={strings.settings.urlPlaceholder}
+                aria-invalid={error}
+              />
+              <IconButton
+                label={strings.settings.add}
+                icon={Plus}
+                type="submit"
+                disabled={busy || !name.trim()}
+              />
+              {error && <p role="alert">{strings.settings.invalidUrl}</p>}
+            </form>
+
+            <label className="shuffle">
+              <input
+                type="checkbox"
+                checked={shuffle}
+                disabled={busy}
+                onChange={(e) =>
+                  write((db) => setShuffle(db, e.target.checked))
+                }
+              />
+              {strings.settings.shuffle}
+            </label>
+
+            <ThemeSetting />
+
+            <UpdateSection />
+          </div>
+
+          <div className="undo-line" role="status">
+            {undo && (
+              <>
+                <span>{strings.settings.removed(undo.name)}</span>
+                <button
+                  type="button"
+                  ref={undoButton}
                   disabled={busy}
-                  onClick={() => startEdit(g)}
-                />
+                  onClick={() => onUndo(undo)}
+                >
+                  {strings.settings.undo}
+                </button>
               </>
             )}
-          </li>
-        ))}
-      </ul>
+          </div>
 
-      <form onSubmit={onAdd} noValidate>
-        <input
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={strings.settings.namePlaceholder}
-          aria-label={strings.settings.namePlaceholder}
-        />
-        <input
-          required
-          type="url"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          placeholder={strings.settings.urlPlaceholder}
-          aria-label={strings.settings.urlPlaceholder}
-          aria-invalid={error}
-        />
-        <IconButton
-          label={strings.settings.add}
-          icon={Plus}
-          type="submit"
-          disabled={busy || !name.trim()}
-        />
-        {error && <p role="alert">{strings.settings.invalidUrl}</p>}
-      </form>
-
-      <label className="shuffle">
-        <input
-          type="checkbox"
-          checked={shuffle}
-          disabled={busy}
-          onChange={(e) => write((db) => setShuffle(db, e.target.checked))}
-        />
-        {strings.settings.shuffle}
-      </label>
-
-      <UpdateSection />
-
-      {importing && (
-        <ImportDialog
-          games={games}
-          onClose={() => {
-            setImporting(false);
-            importButton.current?.focus();
-          }}
-        />
-      )}
-      {exporting && (
-        <ExportDialog
-          games={games}
-          onClose={() => {
-            setExporting(false);
-            exportButton.current?.focus();
-          }}
-        />
-      )}
-    </main>
+          {importing && (
+            <ImportDialog
+              games={games}
+              onClose={() => {
+                setImporting(false);
+                importButton.current?.focus();
+              }}
+            />
+          )}
+          {exporting && (
+            <ExportDialog
+              games={games}
+              onClose={() => {
+                setExporting(false);
+                exportButton.current?.focus();
+              }}
+            />
+          )}
+        </main>
+      </Board>
+    </div>
   );
 }

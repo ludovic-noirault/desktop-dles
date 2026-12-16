@@ -1,6 +1,11 @@
-import { type PointerEvent, useRef } from "react";
+import { type KeyboardEvent, type PointerEvent, useRef } from "react";
 import { strings } from "../strings";
-import { clampSidebarWidth, DEFAULT_SIDEBAR_WIDTH } from "./sidebarWidth";
+import {
+  clampSidebarWidth,
+  DEFAULT_SIDEBAR_WIDTH,
+  MIN_SIDEBAR_WIDTH,
+  resizeByKey,
+} from "./sidebarWidth";
 
 type Props = {
   width: number;
@@ -31,6 +36,13 @@ export function SidebarResizer({ width, onDrag, onCommit }: Props) {
     if (current.moved) onCommit(current.width);
   };
 
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const next = resizeByKey(e.key, width, window.innerWidth);
+    if (next === null) return;
+    e.preventDefault();
+    onCommit(next);
+  };
+
   return (
     // biome-ignore lint/a11y/useSemanticElements: a separator with a value is a widget, not an <hr>
     <div
@@ -38,7 +50,14 @@ export function SidebarResizer({ width, onDrag, onCommit }: Props) {
       role="separator"
       aria-orientation="vertical"
       aria-label={strings.aside.resize}
+      tabIndex={0}
+      aria-valuemin={MIN_SIDEBAR_WIDTH}
+      aria-valuemax={clampSidebarWidth(
+        Number.POSITIVE_INFINITY,
+        window.innerWidth,
+      )}
       aria-valuenow={width}
+      onKeyDown={onKeyDown}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);

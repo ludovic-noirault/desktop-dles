@@ -1,0 +1,59 @@
+/* Page-a-day tear-off calendar: newsprint paper, black ink, calendar red, a slate board.
+   Every colour of the app lives here. src/theme/contrast.test.ts checks the pairs. */
+:root {
+  color-scheme: light dark;
+  --paper: #fbfaf7;
+  --ink: #141414;
+  --muted: #5c6065;
+  --rule: #8b8f94;
+  --board: #56687a;
+  --board-ink: #ffffff;
+  /* Fills and graphics only. Red text uses --red-ink. */
+  --red: #d42a1f;
+  --red-ink: #d42a1f;
+  --on-red: #ffffff;
+  /* The pressed state of a red button: --red darkened toward black. */
+  --red-pressed: #9f1f17;
+  --error: #b3261e;
+  /* The inked row that marks the current game. */
+  --plate: #141414;
+  --plate-ink: #fbfaf7;
+  --plate-muted: #c7c7c7;
+  /* The focus ring is ink, 3:1 on paper and on board. */
+  --focus: #141414;
+  --disabled-ink: #6a6e73;
+  --disabled-border: #8b8f94;
+  /* Torn stubs along the board's top edge. */
+  --stub: #fbfaf7;
+  /* Hairline frames, and the shadows and scrim that lift paper off the board. */
+  --border: color-mix(in srgb, var(--ink) 18%, transparent);
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.15), 0 10px 18px rgb(0 0 0 / 0.18);
+  --shadow-pop: 0 4px 16px rgb(0 0 0 / 0.25);
+  --scrim: rgb(0 0 0 / 0.4);
+  --font-text: "Barlow", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  /* --red stays #d42a1f. As text on charcoal it reaches only 3.4:1, so --red-ink lifts. */
+  :root {
+    --paper: #1b1c1e;
+    --ink: #ecebe6;
+    --muted: #a4a7ab;
+    --rule: #6f7377;
+    --board: #36424f;
+    --board-ink: #f4f3ef;
+    --red-ink: #f2574b;
+    --error: #ff8a80;
+    --plate: #ecebe6;
+    --plate-ink: #141414;
+    --plate-muted: #4a4d52;
+    --focus: #ecebe6;
+    --disabled-ink: #8e9196;
+    --disabled-border: #6f7377;
+    --stub: #5d6670;
+    --shadow: 0 1px 0 rgb(0 0 0 / 0.4), 0 10px 18px rgb(0 0 0 / 0.45);
+    --shadow-pop: 0 4px 16px rgb(0 0 0 / 0.55);
+    --scrim: rgb(0 0 0 / 0.6);
+  }
+}

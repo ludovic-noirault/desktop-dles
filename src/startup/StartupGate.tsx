@@ -62,14 +62,14 @@ export function StartupGate({ children }: { children: ReactNode }) {
     case "probing":
     case "checking":
       return (
-        <div className="splash" role="status">
+        <Splash role="status">
           <h1>{strings.appName}</h1>
           <p>{strings.startup.starting}</p>
-        </div>
+        </Splash>
       );
     case "offline":
       return (
-        <div className="splash">
+        <Splash>
           <h1>{strings.startup.offlineTitle}</h1>
           <p>{strings.startup.offlineBody}</p>
           <div className="actions">
@@ -88,12 +88,12 @@ export function StartupGate({ children }: { children: ReactNode }) {
               {strings.startup.continueAnyway}
             </button>
           </div>
-        </div>
+        </Splash>
       );
     case "update-available":
     case "installing":
       return (
-        <div className="splash">
+        <Splash>
           <UpdateOffer
             update={state.update}
             progress={state.status === "installing" ? state.progress : null}
@@ -103,11 +103,11 @@ export function StartupGate({ children }: { children: ReactNode }) {
             onLater={() => dispatch({ type: "later" })}
             onContinue={() => dispatch({ type: "continue" })}
           />
-        </div>
+        </Splash>
       );
     case "install-failed":
       return (
-        <div className="splash">
+        <Splash>
           <UpdateOffer
             // The reducer drops the update on failure; the failed view only needs a placeholder.
             update={pending.current ?? { version: "", notes: null }}
@@ -118,7 +118,16 @@ export function StartupGate({ children }: { children: ReactNode }) {
             onLater={() => dispatch({ type: "later" })}
             onContinue={() => dispatch({ type: "continue" })}
           />
-        </div>
+        </Splash>
       );
   }
+}
+
+/** The startup screens sit on the slate board, one page pinned on it. */
+function Splash({ children, role }: { children: ReactNode; role?: "status" }) {
+  return (
+    <div className="splash" role={role}>
+      <div className="splash-page">{children}</div>
+    </div>
+  );
 }

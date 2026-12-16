@@ -34,14 +34,22 @@ export function createDailyPick(deps: DlesDeps) {
     null;
   const loading = new Map<string, Promise<StoredPick | null>>();
 
-  // Concurrent callers share one request, and a failure stays cached for the
-  // day: one catalog request per launch and per day, the next launch retries.
+  // Concurrent callers share one request and a success stays cached for the
+  // day. A failure is dropped as soon as it settles, so the next call (Retry)
+  // asks dles.gg again.
   function catalogFor(day: string): Promise<CatalogGame[] | null> {
     if (catalogCache?.day !== day) {
-      catalogCache = { day, promise: fetchCatalog().then(parseCatalog) };
+      const entry = { day, promise: fetchCatalog().then(parseCatalog) };
+      catalogCache = entry;
+      entry.promise.catch(() => {
+        if (catalogCache === entry) catalogCache = null;
+      });
     }
     return catalogCache.promise.catch(() => null);
   }
+
+  // Days whose catalog loaded but left no game to draw: not a dles.gg failure.
+  const exhausted = new Set<string>();
 
   // Game pages go through one queue for the whole instance, so no two page
   // requests to dles.gg run at once whatever the caller.
@@ -73,9 +81,11 @@ export function createDailyPick(deps: DlesDeps) {
   ): Promise<StoredPick | null> {
     const game = drawPick(catalog, routine, await listSkips(db, day), rng);
     if (!game) {
+      exhausted.add(day);
       await clearPick(db, day);
       return null;
     }
+    exhausted.delete(day);
     const info: GameInfo = (await fetchInfo(game, day)) ?? {
       synopsis: null,
       category: null,
@@ -121,6 +131,9 @@ export function createDailyPick(deps: DlesDeps) {
   }
 
   return {
+    // True when the last draw of the day found nothing left to offer.
+    isExhausted: (day: string) => exhausted.has(day),
+
     load(day: string, routine: Game[]): Promise<StoredPick | null> {
       const running = loading.get(day);
       if (running) return running;

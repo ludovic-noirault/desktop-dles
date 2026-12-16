@@ -11,6 +11,7 @@ import {
   savePick,
 } from "../storage/pickRepo";
 import { createTestDb } from "../storage/testDb";
+import { parseCatalog } from "./catalog";
 import { createDailyPick, type DlesDeps } from "./dailyPick";
 
 const fixture = (name: string) =>
@@ -143,21 +144,41 @@ test("add does nothing without a pick or once the pick is added", async () => {
   expect(await listGames(db)).toHaveLength(before + 1);
 });
 
-test("a failed catalog is requested once per launch and day", async () => {
+test("a failed catalog is requested again by the next load", async () => {
+  const fetchCatalog = vi
+    .fn<() => Promise<string>>()
+    .mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValue(home);
+  const { dles } = setup({ fetchCatalog });
+  expect(await dles.load(day, [])).toBeNull();
+  expect(await dles.load(day, [])).toMatchObject({ slug: "wordle" });
+  expect(fetchCatalog).toHaveBeenCalledTimes(2);
+});
+
+test("concurrent callers share one failed catalog request", async () => {
   const fetchCatalog = vi.fn(boom);
   const { dles } = setup({ fetchCatalog });
-  const routine: Game[] = [
-    {
-      id: 1,
-      name: "W",
-      url: "https://www.nytimes.com/games/wordle",
-      position: 0,
-    },
-  ];
-  await dles.load(day, []);
-  await dles.fillSynopses(routine, day);
-  await dles.another(day, []);
+  await Promise.all([dles.load(day, []), dles.another(day, [])]);
   expect(fetchCatalog).toHaveBeenCalledTimes(1);
+});
+
+test("a day with nothing left to draw is exhausted, not failed", async () => {
+  const { dles } = setup();
+  const catalog = parseCatalog(home);
+  const routine: Game[] = catalog.map((g, i) => ({
+    id: i,
+    name: g.name,
+    url: g.url,
+    position: i,
+  }));
+  expect(await dles.load(day, routine)).toBeNull();
+  expect(dles.isExhausted(day)).toBe(true);
+});
+
+test("a catalog failure is not exhausted", async () => {
+  const { dles } = setup({ fetchCatalog: boom });
+  await dles.load(day, []);
+  expect(dles.isExhausted(day)).toBe(false);
 });
 
 test("page fetches never overlap across calls", async () => {
@@ -275,4 +296,9 @@ describe("fillSynopses", () => {
     await dles.fillSynopses(routine, day);
     expect(fetchGamePage).toHaveBeenCalledTimes(1);
   });
+});
+
+test("load draws a pick for an empty routine", async () => {
+  const { dles } = setup();
+  expect(await dles.load(day, [])).toMatchObject({ slug: "wordle" });
 });

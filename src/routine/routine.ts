@@ -62,6 +62,26 @@ export function isRoutineDone(state: RoutineState): boolean {
   );
 }
 
+export type DayOutcome = "open" | "done" | "closed";
+
+/** Open while a game has no answer; closed when every game is ignored; done otherwise. */
+export function dayOutcome(state: RoutineState): DayOutcome {
+  if (!isRoutineDone(state)) return "open";
+  const anyFinished = state.order.some(
+    (x) => state.statuses.get(x.id) === "finished",
+  );
+  return anyFinished ? "done" : "closed";
+}
+
+/** `current` moved by `delta`, kept inside a list of `length` items. */
+export function stepIndex(
+  current: number,
+  delta: number,
+  length: number,
+): number {
+  return Math.max(0, Math.min(length - 1, current + delta));
+}
+
 export function initRoutine(
   games: Game[],
   shuffle: boolean,
@@ -96,6 +116,7 @@ function sync(
   state: RoutineState,
   games: Game[],
   shuffle: boolean,
+  fresh?: ReadonlyMap<number, DayStatus>,
 ): RoutineState {
   let order: Game[];
   if (shuffle) {
@@ -115,7 +136,9 @@ function sync(
       ? stillThere
       : Math.max(0, Math.min(state.current, order.length - 1));
   const ids = new Set(order.map((x) => x.id));
-  const statuses = new Map([...state.statuses].filter(([id]) => ids.has(id)));
+  const statuses = new Map(
+    [...(fresh ?? state.statuses)].filter(([id]) => ids.has(id)),
+  );
   return { order, current, day: state.day, statuses };
 }
 
@@ -131,6 +154,6 @@ export function routineReducer(
     case "day":
       return { ...state, day: action.day, statuses: action.statuses };
     case "sync":
-      return sync(state, action.games, action.shuffle);
+      return sync(state, action.games, action.shuffle, action.statuses);
   }
 }

@@ -1,12 +1,14 @@
 import { expect, test } from "vitest";
 import {
   buildRoutine,
+  dayOutcome,
   initRoutine,
   isRoutineDone,
   isValidGameUrl,
   moveGameTo,
   nextToDo,
   routineReducer,
+  stepIndex,
   toggleAnswer,
 } from "./routine";
 import type { DayStatus, Game } from "./types";
@@ -223,4 +225,87 @@ test("sync carries an edited name and url into order, shuffle on or off", () => 
     });
     expect(s1.order.find((x) => x.id === 2)).toEqual(edited);
   }
+});
+
+const outcomeState = (games: Game[], entries: [number, DayStatus][]) => ({
+  order: games,
+  current: 0,
+  day: DAY,
+  statuses: st(entries),
+});
+
+test("the outcome of an empty routine is open", () => {
+  expect(dayOutcome(outcomeState([], []))).toBe("open");
+});
+
+test("the outcome is open while a game has no answer", () => {
+  expect(dayOutcome(outcomeState([g(1, 0), g(2, 1)], [[1, "finished"]]))).toBe(
+    "open",
+  );
+});
+
+test("the outcome is done when every game is answered and one finished", () => {
+  expect(
+    dayOutcome(
+      outcomeState(
+        [g(1, 0), g(2, 1)],
+        [
+          [1, "finished"],
+          [2, "ignored"],
+        ],
+      ),
+    ),
+  ).toBe("done");
+});
+
+test("the outcome is closed when every game is ignored", () => {
+  expect(
+    dayOutcome(
+      outcomeState(
+        [g(1, 0), g(2, 1)],
+        [
+          [1, "ignored"],
+          [2, "ignored"],
+        ],
+      ),
+    ),
+  ).toBe("closed");
+});
+
+test("toggling a game back to to-do makes the outcome open", () => {
+  const done = outcomeState([g(1, 0)], [[1, "finished"]]);
+  expect(dayOutcome(done)).toBe("done");
+  const reopened = routineReducer(done, { type: "answer", status: null });
+  expect(dayOutcome(reopened)).toBe("open");
+});
+
+test("the outcome of a new day with no rows is open", () => {
+  const done = outcomeState([g(1, 0)], [[1, "finished"]]);
+  const next = routineReducer(done, {
+    type: "day",
+    day: "2026-11-06",
+    statuses: st([]),
+  });
+  expect(dayOutcome(next)).toBe("open");
+});
+
+test("stepIndex clamps to the list", () => {
+  expect(stepIndex(3, 1, 8)).toBe(4);
+  expect(stepIndex(7, 1, 8)).toBe(7);
+  expect(stepIndex(0, -1, 8)).toBe(0);
+  expect(stepIndex(0, 1, 0)).toBe(0);
+});
+
+test("sync with statuses re-applies today's answers of a game that came back", () => {
+  // A removed game loses its status in state; the database still holds it.
+  let s = initRoutine([g(1, 0), g(2, 1)], false, DAY, st([[2, "finished"]]));
+  s = routineReducer(s, { type: "sync", games: [g(1, 0)], shuffle: false });
+  expect(s.statuses.has(2)).toBe(false);
+  s = routineReducer(s, {
+    type: "sync",
+    games: [g(1, 0), g(2, 1)],
+    shuffle: false,
+    statuses: st([[2, "finished"]]),
+  });
+  expect(s.statuses.get(2)).toBe("finished");
 });

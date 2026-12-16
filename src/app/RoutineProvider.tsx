@@ -14,6 +14,7 @@ import { dayKey, msUntilNextMidnight } from "../routine/day";
 import { initRoutine, routineReducer, toggleAnswer } from "../routine/routine";
 import {
   dayStreak as computeDayStreak,
+  endedStreak as computeEndedStreak,
   gameStreak,
   statusesOn,
 } from "../routine/streaks";
@@ -44,7 +45,14 @@ import { DEFAULT_SIDEBAR_WIDTH } from "./sidebarWidth";
 // A second openDb() opens a new pool on which the plugin skips migrations.
 let dbPromise: Promise<Db> | undefined;
 export const getDb = (): Promise<Db> => {
-  dbPromise ??= openDb();
+  if (!dbPromise) {
+    const opening = openDb();
+    dbPromise = opening;
+    // A rejected open must not stay cached, or Retry would get the same rejection.
+    opening.catch(() => {
+      if (dbPromise === opening) dbPromise = undefined;
+    });
+  }
   return dbPromise;
 };
 
@@ -83,6 +91,7 @@ type RoutineContextValue = {
   busy: boolean;
   gameStreaks: ReadonlyMap<number, number>;
   dayStreak: number;
+  endedStreak: number;
   sidebarWidth: number;
   saveSidebarWidth(width: number): Promise<void>;
 };
@@ -98,8 +107,11 @@ export function useRoutine(): RoutineContextValue {
 export function RoutineProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt reruns the load on Retry
   useEffect(() => {
+    // A superseded attempt is ignored, so a stale result never wins.
     let cancelled = false;
     (async () => {
       const db = await getDb();
@@ -124,9 +136,28 @@ export function RoutineProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
 
-  if (failed) return <p role="alert">{strings.loadError}</p>;
+  if (failed)
+    return (
+      <div className="splash" role="alert">
+        <div className="splash-page">
+          <p>{strings.loadError}</p>
+          <div className="actions">
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                setFailed(false);
+                setAttempt((n) => n + 1);
+              }}
+            >
+              {strings.loadRetry}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   if (!loaded) return null;
   return <Loaded loaded={loaded}>{children}</Loaded>;
 }
@@ -154,7 +185,13 @@ function Loaded({ loaded, children }: { loaded: Loaded; children: ReactNode }) {
     setRows(next.rows);
     setLifetimes(next.lifetimes);
     // `sync` gets the launch value; the `shuffle` state mirrors the DB for the checkbox.
-    dispatch({ type: "sync", games: next.games, shuffle: loaded.shuffle });
+    // Statuses come from the database: a game restored by Undo must keep today's answer.
+    dispatch({
+      type: "sync",
+      games: next.games,
+      shuffle: loaded.shuffle,
+      statuses: statusesOn(next.rows, stateRef.current.day),
+    });
   }, [loaded.shuffle]);
 
   const answer = useCallback(async (clicked: DayStatus) => {
@@ -242,6 +279,10 @@ function Loaded({ loaded, children }: { loaded: Loaded; children: ReactNode }) {
     () => computeDayStreak(lifetimes, rows, state.day),
     [lifetimes, rows, state.day],
   );
+  const endedStreak = useMemo(
+    () => computeEndedStreak(lifetimes, rows, state.day),
+    [lifetimes, rows, state.day],
+  );
 
   return (
     <RoutineContext.Provider
@@ -255,6 +296,7 @@ function Loaded({ loaded, children }: { loaded: Loaded; children: ReactNode }) {
         busy,
         gameStreaks,
         dayStreak,
+        endedStreak,
         sidebarWidth,
         saveSidebarWidth,
       }}

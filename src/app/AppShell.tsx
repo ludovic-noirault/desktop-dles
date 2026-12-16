@@ -1,20 +1,20 @@
-import { Link, Outlet } from "@tanstack/react-router";
-import { strings } from "../strings";
+import { Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useMenuCommands } from "./useMenuCommands";
 
 export function AppShell() {
+  const navigate = useNavigate();
+  const onRoutine = useRouterState({
+    select: (s) => s.location.pathname === "/",
+  });
+  useMenuCommands(
+    {
+      settings: () => void navigate({ to: "/settings" }),
+      routine: () => void navigate({ to: "/" }),
+    },
+    { hasGame: false, trying: false, onRoutine },
+  );
   return (
     <div className="shell">
-      <header className="topbar">
-        <h1>{strings.appName}</h1>
-        <nav>
-          <Link to="/" activeProps={{ "aria-current": "page" }}>
-            {strings.nav.routine}
-          </Link>
-          <Link to="/settings" activeProps={{ "aria-current": "page" }}>
-            {strings.nav.settings}
-          </Link>
-        </nav>
-      </header>
       <Outlet />
     </div>
   );

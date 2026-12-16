@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Slate board -->
+  <rect x="64" y="64" width="896" height="896" rx="190" fill="#56687a"/>
+  <!-- Stubs of torn pages along the binding -->
+  <path d="M190 200 H834 V236 L800 262 L760 232 L716 266 L672 232 L628 264 L584 232 L540 266 L496 232 L452 264 L408 232 L364 266 L320 232 L276 264 L232 232 L190 262 Z" fill="#e9e7e0"/>
+  <!-- Tear-off page, with a soft shadow -->
+  <rect x="190" y="276" width="644" height="620" rx="14" fill="#000000" opacity="0.22"/>
+  <rect x="190" y="256" width="644" height="620" rx="14" fill="#fbfaf7"/>
+  <!-- Red weekday band -->
+  <path d="M190 270 a14 14 0 0 1 14 -14 H820 a14 14 0 0 1 14 14 V400 H190 Z" fill="#d42a1f"/>
+  <!-- Heavy numeral, drawn as a shape: a 7 -->
+  <path d="M318 462 H706 V572 L540 836 H382 L548 580 H318 Z" fill="#141414"/>
+</svg>

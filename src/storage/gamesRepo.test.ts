@@ -7,11 +7,14 @@ import {
   addGames,
   getShuffle,
   getSidebarWidth,
+  getThemeChoice,
   listGames,
   removeGame,
+  restoreGame,
   saveOrder,
   setShuffle,
   setSidebarWidth,
+  setThemeChoice,
   updateGame,
 } from "./gamesRepo";
 import { createTestDb } from "./testDb";
@@ -58,6 +61,56 @@ test("removeGame hides the game, renumbers, and keeps its history", async () => 
   ]);
   const lifetime = (await listLifetimes(db)).find((l) => l.id === first.id);
   expect(lifetime?.removedDay).toBe("2026-11-05");
+});
+
+test("restoreGame puts the game back at its index", async () => {
+  const [, second] = await listGames(db);
+  await removeGame(db, second.id, "2026-11-05");
+  await restoreGame(db, second.id);
+  const games = await listGames(db);
+  expect(games.map((x) => x.name)).toEqual([
+    "Wordle",
+    "Scrandle",
+    "Videogamedle",
+    "Farflung",
+  ]);
+  expect(games.map((x) => x.position)).toEqual([0, 1, 2, 3]);
+});
+
+test("restore after an add puts the game back at its index", async () => {
+  const [, second] = await listGames(db);
+  await removeGame(db, second.id, "2026-11-05");
+  await addGame(db, "Globle", "https://globle-game.com", "2026-11-05");
+  await restoreGame(db, second.id);
+  expect((await listGames(db)).map((x) => x.name)).toEqual([
+    "Wordle",
+    "Scrandle",
+    "Videogamedle",
+    "Farflung",
+    "Globle",
+  ]);
+});
+
+test("restore appends when its old index is past the end", async () => {
+  const [, , third, fourth] = await listGames(db);
+  await removeGame(db, fourth.id, "2026-11-05");
+  await removeGame(db, third.id, "2026-11-05");
+  await restoreGame(db, fourth.id);
+  const games = await listGames(db);
+  expect(games.map((x) => x.name)).toEqual(["Wordle", "Scrandle", "Farflung"]);
+  expect(games.map((x) => x.position)).toEqual([0, 1, 2]);
+});
+
+test("restore keeps history and clears the removal", async () => {
+  const [first] = await listGames(db);
+  await setDayStatus(db, first.id, "2026-11-04", "finished");
+  await removeGame(db, first.id, "2026-11-05");
+  await restoreGame(db, first.id);
+  expect(await listDayRows(db)).toEqual([
+    { gameId: first.id, day: "2026-11-04", status: "finished" },
+  ]);
+  const lifetime = (await listLifetimes(db)).find((l) => l.id === first.id);
+  expect(lifetime?.removedDay).toBeNull();
 });
 
 test("addGame after a removal takes the next free position", async () => {
@@ -125,4 +178,19 @@ test("sidebar width is null on a fresh database, then saved and updated", async 
   expect(await getSidebarWidth(db)).toBe(300);
   await setSidebarWidth(db, 260);
   expect(await getSidebarWidth(db)).toBe(260);
+});
+
+test("theme choice reads as system when missing or unknown", async () => {
+  expect(await getThemeChoice(db)).toBe("system");
+  await db.execute(
+    "INSERT INTO settings (key, value) VALUES ('theme', 'blue')",
+  );
+  expect(await getThemeChoice(db)).toBe("system");
+});
+
+test("theme choice round-trips each choice", async () => {
+  for (const choice of ["dark", "light", "system"] as const) {
+    await setThemeChoice(db, choice);
+    expect(await getThemeChoice(db)).toBe(choice);
+  }
 });

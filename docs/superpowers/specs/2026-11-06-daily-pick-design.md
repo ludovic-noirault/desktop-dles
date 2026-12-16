@@ -43,7 +43,8 @@ updated to point here. Merging it releases v0.7.0.
   - A routine game that cannot be found on dles.gg has no synopsis.
   - Clicking a routine game keeps its current behaviour.
   - The card stays hidden while the pick loads. If loading fails, it stays hidden, with no error message,
-    and the app tries again at the next launch.
+    and the app tries again at the next launch. Superseded by `2026-12-15-design-pass-design.md` (call 13:
+    a failed load shows a message and a Retry; call 15: the pick also shows when the routine is empty).
   - The synopsis bubble says "From dles.gg". A game without a synopsis shows no bubble.
   - Hover synopsis only in the routine sidebar, not in Settings › My games.
   - Synopses are fetched once and kept locally. A game added later is fetched in turn. No periodic refresh.

@@ -13,7 +13,13 @@ export type RoutineAction =
   | { type: "select"; index: number }
   | { type: "answer"; status: DayStatus | null }
   | { type: "day"; day: string; statuses: ReadonlyMap<number, DayStatus> }
-  | { type: "sync"; games: Game[]; shuffle: boolean };
+  | {
+      type: "sync";
+      games: Game[];
+      shuffle: boolean;
+      /** The database answers of the day; replaces the in-memory ones. */
+      statuses?: ReadonlyMap<number, DayStatus>;
+    };
 
 export type DayRow = { gameId: number; day: string; status: DayStatus };
 

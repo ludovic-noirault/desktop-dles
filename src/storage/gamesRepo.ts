@@ -62,6 +62,21 @@ export async function removeGame(
   await saveOrder(db, await listGames(db));
 }
 
+// removeGame leaves the removed row's position alone, so it still says where
+// the game sat. Clamp it: the list may have shrunk since.
+export async function restoreGame(db: Db, id: number): Promise<void> {
+  const [{ position }] = await db.select<{ position: number }>(
+    "SELECT position FROM games WHERE id = ?",
+    [id],
+  );
+  await db.execute("UPDATE games SET removed_day = NULL WHERE id = ?", [id]);
+  const games = await listGames(db);
+  const restored = games.find((game) => game.id === id) as Game;
+  const others = games.filter((game) => game.id !== id);
+  others.splice(Math.min(position, others.length), 0, restored);
+  await saveOrder(db, others);
+}
+
 // One UPDATE per row: the plugin exposes no transaction across calls.
 export async function saveOrder(db: Db, games: Game[]): Promise<void> {
   for (const [position, game] of games.entries()) {
@@ -97,5 +112,25 @@ export async function setSidebarWidth(db: Db, width: number): Promise<void> {
   await db.execute(
     "INSERT INTO settings (key, value) VALUES ('sidebar_width', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
     [String(width)],
+  );
+}
+
+export type ThemeChoice = "system" | "light" | "dark";
+
+export async function getThemeChoice(db: Db): Promise<ThemeChoice> {
+  const rows = await db.select<{ value: string }>(
+    "SELECT value FROM settings WHERE key = 'theme'",
+  );
+  const value = rows[0]?.value;
+  return value === "light" || value === "dark" ? value : "system";
+}
+
+export async function setThemeChoice(
+  db: Db,
+  choice: ThemeChoice,
+): Promise<void> {
+  await db.execute(
+    "INSERT INTO settings (key, value) VALUES ('theme', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+    [choice],
   );
 }
