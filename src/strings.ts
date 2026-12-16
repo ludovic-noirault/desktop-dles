@@ -55,6 +55,30 @@ export const strings = {
     retry: "Retry",
     exhausted: "No other pick today",
   },
+  starter: {
+    title: "Start your routine",
+    known: "Well known",
+    unusual: "Off the beaten path",
+    position: (n: number, total: number) => `${n} of ${total}`,
+    trying: "Starter pick",
+    loved: (n: number) => `♥ ${n} on dles.gg`,
+    add: "Add",
+    added: "Added",
+    undo: "Undo",
+    another: "Another one",
+    next: "Next",
+    try: "Try",
+    back: "Back to the picks",
+    start: (n: number) =>
+      n === 1 ? "Start with 1 game" : `Start with ${n} games`,
+    skip: "Skip",
+    loading: "Finding games…",
+    reopen: "Show starter picks",
+    page: (n: number, added: boolean) =>
+      added ? `Page ${n}, added` : `Page ${n}`,
+    // Beside the count of games in the routine: "2 added".
+    count: "added",
+  },
   routine: {
     finished: "Finished",
     ignore: "Ignore",

@@ -22,7 +22,7 @@ import {
 // One instance per app session: it owns the per-day catalog cache and the
 // page request queue. Lazy because the database opens asynchronously.
 let instance: Promise<ReturnType<typeof createDailyPick>> | null = null;
-function dailyPick() {
+export function dailyPick() {
   instance ??= getDb().then((db) =>
     createDailyPick({
       db,

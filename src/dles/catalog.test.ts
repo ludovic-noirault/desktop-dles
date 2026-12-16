@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { gameUrlKey, parseCatalog, parseGamePage } from "./catalog";
+import {
+  gameUrlKey,
+  parseCatalog,
+  parseGamePage,
+  parseLovedGames,
+} from "./catalog";
 
 const fixture = (name: string) =>
   readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
@@ -78,4 +83,54 @@ test("returns nulls for an unknown page", () => {
     synopsis: null,
     category: null,
   });
+});
+
+test("parseLovedGames reads loved counts, categories and descriptions", () => {
+  const [first] = parseLovedGames(fixture("home.html"));
+  expect(first).toEqual({
+    slug: "wordle",
+    name: "Wordle",
+    url: "https://www.nytimes.com/games/wordle/index.html",
+    description: "Guess a 5-letter word in 6 tries.",
+    categories: ["Logic", "Words", "Wordle & co.", "NYT"],
+    loved: 259,
+  });
+});
+
+test("parseLovedGames drops invalid URLs and duplicate keys, keeping the first", () => {
+  const slugs = parseLovedGames(fixture("home.html")).map((g) => g.slug);
+  expect(slugs).toContain("globle");
+  expect(slugs).not.toContain("insecure");
+  expect(slugs).not.toContain("globle-copy");
+});
+
+test("parseLovedGames reads a missing loved_by as 0 and a null description as null", () => {
+  const games = parseLovedGames(fixture("home.html"));
+  expect(games.find((g) => g.slug === "quiet")?.loved).toBe(0);
+  expect(games.find((g) => g.slug === "plain")?.description).toBeNull();
+});
+
+test("parseLovedGames sorts by loved, ties in page order", () => {
+  expect(parseLovedGames(fixture("home.html")).map((g) => g.slug)).toEqual([
+    "wordle",
+    "globle",
+    "quiet",
+    "plain",
+  ]);
+});
+
+test("parseLovedGames returns [] without a games array", () => {
+  const entry = { name: "A", url: "https://a.example/", slug: "a" };
+  const all = push(`{"allGames":${JSON.stringify([entry])}}`);
+  expect(parseLovedGames(all)).toEqual([]);
+  const pick = push(`{"pickOfTheWeekGames":${JSON.stringify([entry])}}`);
+  expect(parseLovedGames(pick)).toEqual([]);
+  expect(parseLovedGames("<html></html>")).toEqual([]);
+});
+
+test("parseCatalog is unchanged by the games array", () => {
+  expect(parseCatalog(fixture("home.html")).map((g) => g.slug)).toEqual([
+    "wordle",
+    "globle",
+  ]);
 });

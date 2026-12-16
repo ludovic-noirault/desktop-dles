@@ -1,6 +1,5 @@
-import { type Dispatch, useEffect, useRef, useState } from "react";
+import { type Dispatch, useEffect, useRef } from "react";
 import { indexOfGame } from "../../dles/pick";
-import type { useDailyPick } from "../../dles/useDailyPick";
 import {
   closeGame,
   hideGames,
@@ -12,7 +11,12 @@ import {
 } from "../../games/gameViews";
 import type { Game, RoutineAction } from "../../routine/types";
 
-type Pick = ReturnType<typeof useDailyPick>["pick"];
+/** What the trial webview (`game-0`) shows: the daily pick or a starter pad page. */
+export type TrialTarget = {
+  source: "pick" | "pad";
+  name: string;
+  url: string;
+};
 
 function boundsOf(el: HTMLElement): PanelBounds {
   const { x, y, width, height } = el.getBoundingClientRect();
@@ -21,50 +25,50 @@ function boundsOf(el: HTMLElement): PanelBounds {
 
 /**
  * Keeps the native game webview in step with the page: which game shows, the
- * trial of the daily pick, and the bounds of the `.panel` div it sits over.
+ * trial of the pick or of a pad page, and the bounds of the `.panel` div it sits over.
  */
 export function useGamePanel(args: {
   game: Game | undefined;
   order: Game[];
-  pick: Pick;
+  trial: TrialTarget | null;
+  padOpen: boolean;
   dispatch: Dispatch<RoutineAction>;
   add: () => Promise<boolean>;
 }) {
-  const { game, order, pick, dispatch, add } = args;
+  const { game, order, trial, padOpen, dispatch, add } = args;
   const panelRef = useRef<HTMLDivElement>(null);
-  // Trying shows the pick in its own webview without touching the routine.
-  const [trying, setTrying] = useState(false);
-  const showTrial = trying && pick !== null;
+  // A trial shows a game in its own webview without touching the routine.
+  const showTrial = trial !== null;
+  const trialTarget = trial?.url ?? null;
   // URL loaded in `game-0`, null when that webview does not exist.
   const trialUrl = useRef<string | null>(null);
   // URL of a pick being added from the trial: select it once it is in the routine.
   const pendingSelect = useRef<string | null>(null);
-  const pickUrl = pick?.url ?? null;
   const orderRef = useRef(order);
   orderRef.current = order;
-  // Without a game and without a trial the panel holds the welcome, not a webview.
-  const hasPanel = game !== undefined || showTrial;
+  // Without a trial, an open pad or no game leaves the welcome or the pad, not a webview.
+  const hasPanel = showTrial || (game !== undefined && !padOpen);
 
-  // A pick that vanishes (added, day change, hidden) or is replaced ends its
-  // trial: `game-0` is closed so a later pick never reuses the old page.
-  // Declared before the panel effect so a close is queued before a new show.
+  // A trial that ends or changes target closes `game-0` so a later trial never
+  // reuses the old page. Declared before the panel effect so a close is queued
+  // before a new show.
   useEffect(() => {
-    if (trialUrl.current !== null && trialUrl.current !== pickUrl) {
+    if (trialUrl.current !== null && trialUrl.current !== trialTarget) {
       trialUrl.current = null;
       closeGame(PICK_VIEW_ID).catch(console.error);
     }
-    if (pickUrl === null) setTrying(false);
-  }, [pickUrl]);
+  }, [trialTarget]);
 
   // Never awaited: the native webview loads on its own.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `hasPanel` is not read, but the panel div exists exactly when it is true, so the effect must rerun when the pad opens (hide) or closes (show)
   useEffect(() => {
     if (!panelRef.current) {
       hideGames().catch(console.error);
       return;
     }
-    if (trying && pickUrl) {
-      trialUrl.current = pickUrl;
-      showGame(PICK_VIEW_ID, pickUrl, boundsOf(panelRef.current)).catch(
+    if (trialTarget) {
+      trialUrl.current = trialTarget;
+      showGame(PICK_VIEW_ID, trialTarget, boundsOf(panelRef.current)).catch(
         console.error,
       );
       return;
@@ -84,7 +88,7 @@ export function useGamePanel(args: {
         console.error,
       );
     }
-  }, [game, trying, pickUrl, dispatch]);
+  }, [game, trialTarget, hasPanel, dispatch]);
 
   // Separate from the effect above so switching games does not hide first.
   // gameViews runs commands in call order, so under StrictMode the last show wins.
@@ -141,15 +145,14 @@ export function useGamePanel(args: {
   );
 
   const reloadCurrent = (blocking: boolean) => {
-    const [id, url] =
-      showTrial && pick ? [PICK_VIEW_ID, pick.url] : [game?.id, game?.url];
+    const [id, url] = trial ? [PICK_VIEW_ID, trial.url] : [game?.id, game?.url];
     if (id !== undefined && url)
       reloadGame(id, url, blocking).catch(console.error);
   };
 
-  const tryPick = () => setTrying(true);
   const addPick = () => {
-    if (trying && pick) pendingSelect.current = pick.url;
+    // With the pad open the trial returns to the pad, which holds no panel to select in.
+    if (trial?.source === "pick" && !padOpen) pendingSelect.current = trial.url;
     add()
       .then((ran) => {
         if (!ran) pendingSelect.current = null;
@@ -162,12 +165,9 @@ export function useGamePanel(args: {
 
   return {
     panelRef,
-    trying,
-    setTrying,
     showTrial,
     hasPanel,
     reloadCurrent,
-    tryPick,
     addPick,
   };
 }

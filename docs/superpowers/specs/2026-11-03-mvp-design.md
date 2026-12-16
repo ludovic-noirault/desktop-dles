@@ -139,6 +139,7 @@ In the order they would come:
    the app reads today; a curated list in the app is the fallback), and how this sits with the pick of the
    day, which the design pass keeps on an empty list (`2026-12-15-design-pass-design.md`, call 15). Web
    lists of daily games (PC Gamer, NPR, September 2026) keep naming Wordle and Connections first.
+   Designed in `2026-12-16-starter-picks-design.md`.
 
 Context and earlier decisions: council report https://claude.ai/artifact/1a9Df6QZy9o4jWyMfaYv2D, stack
 comparison https://claude.ai/artifact/1bpYujfUj7VcBEr7L6MKNj.

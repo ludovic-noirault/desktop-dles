@@ -7,11 +7,12 @@ import {
 } from "./dayRepo";
 import type { Db } from "./db";
 import { listGames } from "./gamesRepo";
-import { createTestDb } from "./testDb";
+import { createTestDb, seedSampleGames } from "./testDb";
 
 let db: Db;
-beforeEach(() => {
+beforeEach(async () => {
   db = createTestDb();
+  await seedSampleGames(db);
 });
 
 test("setDayStatus upserts one row per game and day", async () => {

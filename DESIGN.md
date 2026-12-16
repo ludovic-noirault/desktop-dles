@@ -198,6 +198,9 @@ Outlined ink buttons, 40 px high, 4 px radius, 1.5 px ink border, with a visible
 ### Pick of the day
 Printed on the page under a 1 px rule, no box. One condensed caps heading line "PICK OF THE DAY: <Game>" with the game's own case, then three labelled ink-outline buttons on one row (Try, Add to routine, Another one). A short page-turn animation (240 ms) swaps it.
 
+### Starter pad
+A tear-off pad of five games on the `--desk` ground of the game panel, ink only (no red). Above it, one stub per page: ragged paper with a 1.5 px `--muted` edge, the current page's stub in ink, an added page's stub torn down to a sliver. The sheet stacks over two offset sheets and shows the game's name at day-number scale in condensed 800 caps (shrinking with its length), a dotted perforation, a five-line description and the loved count. Actions are ink outlines; the last page's "Start with N games" is the ink plate. Add plays the end-of-day tear-off, Another one the page-turn; under reduced motion both are plain swaps.
+
 ### Board binding and stubs
 A 54 px binding row with the app name and year in tracked condensed caps, over a strip of twelve irregular torn stubs.
 

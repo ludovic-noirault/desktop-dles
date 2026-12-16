@@ -25,6 +25,8 @@
   --disabled-border: #8b8f94;
   /* Torn stubs along the board's top edge. */
   --stub: #fbfaf7;
+  /* The desk under the starter pad: the board washed into the paper (22 %). */
+  --desk: #d7dadb;
   /* Hairline frames, and the shadows and scrim that lift paper off the board. */
   --border: color-mix(in srgb, var(--ink) 18%, transparent);
   --shadow: 0 1px 0 rgb(0 0 0 / 0.15), 0 10px 18px rgb(0 0 0 / 0.18);
@@ -52,6 +54,7 @@
     --disabled-ink: #8e9196;
     --disabled-border: #6f7377;
     --stub: #5d6670;
+    --desk: #212429;
     --shadow: 0 1px 0 rgb(0 0 0 / 0.4), 0 10px 18px rgb(0 0 0 / 0.45);
     --shadow-pop: 0 4px 16px rgb(0 0 0 / 0.55);
     --scrim: rgb(0 0 0 / 0.6);

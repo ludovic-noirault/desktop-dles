@@ -32,6 +32,12 @@ pub fn run() {
             sql: include_str!("../migrations/003_daily_pick.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 4,
+            description: "starter",
+            sql: include_str!("../migrations/004_starter.sql"),
+            kind: MigrationKind::Up,
+        },
     ];
     tauri::Builder::default()
         .manage(blocking::Bypass::default())

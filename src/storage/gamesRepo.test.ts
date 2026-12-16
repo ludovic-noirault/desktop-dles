@@ -17,14 +17,15 @@ import {
   setThemeChoice,
   updateGame,
 } from "./gamesRepo";
-import { createTestDb } from "./testDb";
+import { createTestDb, seedSampleGames } from "./testDb";
 
 let db: Db;
-beforeEach(() => {
+beforeEach(async () => {
   db = createTestDb();
+  await seedSampleGames(db);
 });
 
-test("fresh database lists the four seeded games in order", async () => {
+test("sample games list in position order", async () => {
   expect((await listGames(db)).map((x) => x.name)).toEqual([
     "Wordle",
     "Scrandle",

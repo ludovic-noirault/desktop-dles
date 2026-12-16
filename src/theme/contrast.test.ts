@@ -11,6 +11,7 @@ const TEXT_PAIRS = [
   ["--plate-ink", "--plate"],
   ["--plate-muted", "--plate"],
   ["--board-ink", "--board"],
+  ["--ink", "--desk"],
   ["--on-red", "--red"],
   ["--on-red", "--red-pressed"],
 ] as const;
@@ -19,6 +20,9 @@ const UI_PAIRS = [
   ["--red", "--paper"],
   ["--focus", "--paper"],
   ["--focus", "--board"],
+  ["--focus", "--desk"],
+  // The edge of the starter pad's stubs, which are buttons.
+  ["--muted", "--desk"],
   ["--disabled-ink", "--paper"],
   ["--disabled-border", "--paper"],
   ["--rule", "--paper"],
