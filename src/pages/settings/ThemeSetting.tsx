@@ -14,7 +14,7 @@ const OPTIONS: { value: Choice; label: string }[] = [
   { value: "dark", label: strings.settings.themeDark },
 ];
 
-export function ThemeChoice() {
+export function ThemeSetting() {
   const [choice, setChoice] = useState<Choice>("system");
 
   useEffect(() => {
@@ -28,10 +28,11 @@ export function ThemeChoice() {
     if (inFlight.current) return;
     inFlight.current = true;
     try {
-      // The choice shows only once the window took it: a failure keeps the old one.
+      // Saved first, so what the window shows is what the next launch restores.
+      // The choice shows only once both steps worked: a failure keeps the old one.
+      await setThemeChoice(await getDb(), next);
       await applyTheme(next);
       setChoice(next);
-      await setThemeChoice(await getDb(), next);
     } catch (err) {
       console.error(err);
     } finally {

@@ -36,7 +36,7 @@ import {
 } from "../storage/gamesRepo";
 import { strings } from "../strings";
 import { UpdateSection } from "../update/UpdateSection";
-import { ThemeChoice } from "./settings/ThemeChoice";
+import { ThemeSetting } from "./settings/ThemeSetting";
 
 // How long the undo line stays after a removal.
 const UNDO_MS = 10_000;
@@ -409,7 +409,7 @@ export function SettingsPage() {
               {strings.settings.shuffle}
             </label>
 
-            <ThemeChoice />
+            <ThemeSetting />
 
             <UpdateSection />
           </div>
