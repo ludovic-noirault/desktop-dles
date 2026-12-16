@@ -21,11 +21,21 @@ export function DayFooter({
   endedStreak,
   offline,
 }: Props) {
+  const counter = strings.aside.counter(finished, total);
+  const streak = strings.aside.dayStreak(dayStreak);
   return (
     <footer className="day-foot">
       <p className="foot-line">
-        {!hideCounter && <span>{strings.aside.counter(finished, total)}</span>}
-        {!hideStreak && <span>{strings.aside.dayStreak(dayStreak)}</span>}
+        {!hideCounter && (
+          <span>
+            <b>{counter.finished}</b> {counter.rest}
+          </span>
+        )}
+        {!hideStreak && (
+          <span>
+            {streak.label} <b>{streak.count}</b> {streak.unit}
+          </span>
+        )}
       </p>
       {endedStreak >= 2 && (
         <p className="foot-ended">{strings.aside.newStreak(endedStreak)}</p>

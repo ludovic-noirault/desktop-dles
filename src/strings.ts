@@ -12,9 +12,16 @@ export const strings = {
   },
   aside: {
     title: "Today",
-    counter: (finished: number, total: number) =>
-      `${finished} of ${total} finished`,
-    dayStreak: (n: number) => `Routine streak ${n} ${n === 1 ? "day" : "days"}`,
+    // The numerals are set apart in the display face, the words stay text.
+    counter: (finished: number, total: number) => ({
+      finished: `${finished}`,
+      rest: `of ${total} finished`,
+    }),
+    dayStreak: (n: number) => ({
+      label: "Routine streak",
+      count: `${n}`,
+      unit: n === 1 ? "day" : "days",
+    }),
     gameStreak: (n: number) => `${n}-day streak`,
     gameStreakShort: (n: number) => `${n} d`,
     newStreak: (n: number) => `New streak · the last one ran ${n} days`,
@@ -39,6 +46,7 @@ export const strings = {
   pick: {
     title: "Pick of the day",
     add: "Add to routine",
+    try: "Try",
     another: "Another one",
     source: "From dles.gg",
     trying: "Pick of the day",

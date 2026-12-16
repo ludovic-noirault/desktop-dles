@@ -1,6 +1,4 @@
-import { Plus, Shuffle, Sparkles } from "lucide-react";
 import { type Ref, useState } from "react";
-import { IconButton } from "../app/IconButton";
 import type { StoredPick } from "../storage/pickRepo";
 import { strings } from "../strings";
 import { useRefocus } from "./useRefocus";
@@ -29,10 +27,7 @@ export function PickUnavailable({
   const retry = useRefocus(busy);
   return (
     <section className="pick-card unavailable">
-      <p className="pick-label">
-        <Sparkles aria-hidden="true" size={14} />
-        {strings.pick.title}
-      </p>
+      <p className="pick-line">{strings.pick.title}</p>
       <p className="pick-error" role="status">
         {strings.pick.unavailable}
       </p>
@@ -56,10 +51,7 @@ export function PickUnavailable({
 export function PickExhausted() {
   return (
     <section className="pick-card unavailable">
-      <p className="pick-label">
-        <Sparkles aria-hidden="true" size={14} />
-        {strings.pick.title}
-      </p>
+      <p className="pick-line">{strings.pick.title}</p>
       <p className="pick-none">{strings.pick.exhausted}</p>
     </section>
   );
@@ -85,44 +77,39 @@ export function PickCard({
     // biome-ignore lint/a11y/noStaticElementInteractions: hover and focus-within only toggle a tooltip, the card has no action of its own
     <section
       ref={ref}
-      className={trying ? "pick-card selected" : "pick-card"}
+      className="pick-card"
       onMouseEnter={onFocusIn}
       onMouseLeave={onFocusOut}
       onFocus={onFocusIn}
       onBlur={onFocusOut}
     >
-      <p className="pick-label">
-        <Sparkles aria-hidden="true" size={14} />
-        {strings.pick.title}
-      </p>
       <div key={pick.slug} className={turned ? "pick-face turn" : "pick-face"}>
-        <button
-          type="button"
-          className="pick-name"
-          aria-label={strings.pick.tryLabel(pick.name)}
-          aria-pressed={trying}
-          onClick={onTry}
-        >
-          {pick.name}
-        </button>
+        <p className="pick-line">
+          {strings.pick.title}: <span className="pick-name">{pick.name}</span>
+        </p>
         {pick.category && (
           <span className="pick-category">{pick.category}</span>
         )}
       </div>
       <div className="pick-actions">
-        <IconButton
-          label={strings.pick.add}
-          icon={Plus}
-          tip
-          className="primary"
+        <button
+          type="button"
+          aria-label={strings.pick.tryLabel(pick.name)}
+          aria-pressed={trying}
+          onClick={onTry}
+        >
+          {strings.pick.try}
+        </button>
+        <button
+          type="button"
           disabled={busy}
           aria-describedby={describedBy}
           onClick={() => onAdd()}
-        />
-        <IconButton
-          label={strings.pick.another}
-          icon={Shuffle}
-          tip
+        >
+          {strings.pick.add}
+        </button>
+        <button
+          type="button"
           ref={another.ref}
           disabled={busy}
           aria-describedby={describedBy}
@@ -131,7 +118,9 @@ export function PickCard({
             setTurned(true);
             onAnother();
           }}
-        />
+        >
+          {strings.pick.another}
+        </button>
       </div>
     </section>
   );
