@@ -52,8 +52,8 @@
   - `createTestDb(options?: { beforeStarter?: string[] }): Db`: runs 001 to 003, then each statement of `beforeStarter`, then 004.
   - `export async function seedSampleGames(db: Db): Promise<void>` in `testDb.ts`: inserts the four games of `001_init.sql` with positions 0 to 3.
 
-- [ ] **Step 1: Commit the approved spec and this plan** on `feat/starter-picks`: set the spec status to "approved by Ludo on 2026-12-16", then `git commit -m "docs: starter picks spec and plan"`.
-- [ ] **Step 2: Write the failing tests** in `src/storage/starterRepo.test.ts`:
+- [x] **Step 1: Commit the approved spec and this plan** on `feat/starter-picks`: set the spec status to "approved by Ludo on 2026-12-16", then `git commit -m "docs: starter picks spec and plan"`.
+- [x] **Step 2: Write the failing tests** in `src/storage/starterRepo.test.ts`:
   - `a fresh database has no games and a due starter`: `listGames` is `[]`, `getStarter` is `"due"`.
   - `a database with a day answer keeps its games`: `beforeStarter: ["INSERT INTO day_status (game_id, day, status) VALUES (1, '2026-12-01', 'finished')"]` → 4 games, `getStarter` is `null`.
   - `a fifth game keeps the list`: one more `INSERT INTO games` → 5 games, `null`.
@@ -61,8 +61,8 @@
   - `a removed seeded game keeps the list`: `UPDATE games SET removed_day = '2026-12-01' WHERE id = 1` → `null`, the 4 rows still exist.
   - `pick rows are not history`: one `INSERT INTO daily_pick` row and one `daily_pick_skip` row → 0 games, `"due"`.
   - `setStarterDone marks it done`: after it, `getStarter` is `"done"`, and calling it on a database with no `starter` row also gives `"done"`.
-- [ ] **Step 3: Run** `pnpm vitest run src/storage/starterRepo.test.ts`. Expected: FAIL (no module, no migration).
-- [ ] **Step 4: Write `004_starter.sql`** with exactly this logic, insert first:
+- [x] **Step 3: Run** `pnpm vitest run src/storage/starterRepo.test.ts`. Expected: FAIL (no module, no migration).
+- [x] **Step 4: Write `004_starter.sql`** with exactly this logic, insert first:
 
 ```sql
 INSERT INTO settings (key, value)
@@ -81,10 +81,10 @@ DELETE FROM games WHERE EXISTS (SELECT 1 FROM settings WHERE key = 'starter');
 ```
 
   Register it as version 4, description `"starter"`, in `lib.rs` and in `testDb.ts`. Write `starterRepo.ts` and the `createTestDb` option.
-- [ ] **Step 5: Run** `pnpm vitest run src/storage`. Expected: the new tests PASS; tests that relied on the seeded games FAIL.
-- [ ] **Step 6: Call `seedSampleGames(db)`** right after `createTestDb()` in every failing test of `gamesRepo.test.ts`, `dayRepo.test.ts` and `dailyPick.test.ts`. No assertion changes.
-- [ ] **Step 7: Run** `pnpm test` and `(cd src-tauri && cargo test)`. Expected: all PASS.
-- [ ] **Step 8: Commit** `feat(storage): start a fresh install empty with a due starter`.
+- [x] **Step 5: Run** `pnpm vitest run src/storage`. Expected: the new tests PASS; tests that relied on the seeded games FAIL.
+- [x] **Step 6: Call `seedSampleGames(db)`** right after `createTestDb()` in every failing test of `gamesRepo.test.ts`, `dayRepo.test.ts` and `dailyPick.test.ts`. No assertion changes.
+- [x] **Step 7: Run** `pnpm test` and `(cd src-tauri && cargo test)`. Expected: all PASS.
+- [x] **Step 8: Commit** `feat(storage): start a fresh install empty with a due starter`.
 
 ### Task 2: Loved-list parser
 

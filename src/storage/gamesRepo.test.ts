@@ -17,11 +17,12 @@ import {
   setThemeChoice,
   updateGame,
 } from "./gamesRepo";
-import { createTestDb } from "./testDb";
+import { createTestDb, seedSampleGames } from "./testDb";
 
 let db: Db;
-beforeEach(() => {
+beforeEach(async () => {
   db = createTestDb();
+  await seedSampleGames(db);
 });
 
 test("fresh database lists the four seeded games in order", async () => {
