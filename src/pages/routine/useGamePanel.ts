@@ -60,6 +60,7 @@ export function useGamePanel(args: {
   }, [trialTarget]);
 
   // Never awaited: the native webview loads on its own.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `hasPanel` is not read, but the panel div exists exactly when it is true, so the effect must rerun when the pad opens (hide) or closes (show)
   useEffect(() => {
     if (!panelRef.current) {
       hideGames().catch(console.error);
@@ -87,7 +88,7 @@ export function useGamePanel(args: {
         console.error,
       );
     }
-  }, [game, trialTarget, dispatch]);
+  }, [game, trialTarget, hasPanel, dispatch]);
 
   // Separate from the effect above so switching games does not hide first.
   // gameViews runs commands in call order, so under StrictMode the last show wins.

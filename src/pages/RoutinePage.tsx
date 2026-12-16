@@ -60,9 +60,13 @@ export function RoutinePage() {
   // One trial at a time, for the pick or for a pad page. A pick trial ends with
   // its pick (added, replaced, day change); a pad trial does not depend on it.
   const [trialState, setTrial] = useState<TrialTarget | null>(null);
-  const trial =
-    trialState?.source === "pick" && trialState.url !== pick?.url
-      ? null
+  // A pick trial follows the live pick ("Another one" opens the new one) and
+  // ends when there is none.
+  const trial: TrialTarget | null =
+    trialState?.source === "pick"
+      ? pick
+        ? { source: "pick", name: pick.name, url: pick.url }
+        : null
       : trialState;
   useEffect(() => {
     if (trialState && trial === null) setTrial(null);
