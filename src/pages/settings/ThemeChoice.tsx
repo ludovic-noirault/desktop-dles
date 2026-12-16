@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getDb } from "../../app/RoutineProvider";
 import { applyTheme } from "../../app/theme";
 import {
@@ -21,13 +21,21 @@ export function ThemeChoice() {
     getDb().then(getThemeChoice).then(setChoice).catch(console.error);
   }, []);
 
+  // A second click while the window theme is changing would race the first.
+  const inFlight = useRef(false);
+
   const choose = async (next: Choice) => {
-    setChoice(next);
+    if (inFlight.current) return;
+    inFlight.current = true;
     try {
+      // The choice shows only once the window took it: a failure keeps the old one.
       await applyTheme(next);
+      setChoice(next);
       await setThemeChoice(await getDb(), next);
     } catch (err) {
       console.error(err);
+    } finally {
+      inFlight.current = false;
     }
   };
 
