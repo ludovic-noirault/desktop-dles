@@ -2,13 +2,16 @@
 
 A personal desktop app for a daily routine of "dles", daily web games such as Wordle, Scrandle,
 Videogamedle or Farflung. One window: the list of games on the left, the live game page on the right,
-a "Next game" button between them. Built with Tauri 2.
+"Finished" and "Ignore" above the game. Built with Tauri 2.
 
 ## Read first
 
-1. Spec: `docs/superpowers/specs/2026-11-03-mvp-design.md` (what the MVP does and does not do)
+1. Spec: `docs/superpowers/specs/2026-11-03-mvp-design.md` (what the MVP does and does not do). Each later
+   feature has its own spec in the same folder; read the one for the area you touch.
 2. Decision record: `docs/adr/0001-tauri-multiwebview.md` (why Tauri `unstable` and not a PWA)
-3. Plan: the file in `docs/superpowers/plans/` named after the spec of the feature at hand. Its checkboxes
+3. `PRODUCT.md` (users, purpose, capabilities) and `DESIGN.md` (tokens, type, components, motion) before
+   any UI change.
+4. Plan: the file in `docs/superpowers/plans/` named after the spec of the feature at hand. Its checkboxes
    are the progress ledger. A box only Ludo can tick (a manual check, a Windows run) stays open until he
    reports it.
 
@@ -16,7 +19,8 @@ a "Next game" button between them. Built with Tauri 2.
 
 - Tauri 2 with the `unstable` Cargo feature: games are child webviews of the main window
   (`Window::add_child`). The window is built in Rust (`tauri.conf.json` has `app.windows: []`).
-- Webview labels: `ui` for the React app, `game-<id>` for each game.
+- Webview labels: `ui` for the React app, `game-<id>` for each game. `game-0` is the trial webview, shared
+  by the pick of the day and the starter pad (SQLite ids start at 1).
 - One webview per game, created on first open, hidden (not closed) when another game is shown.
 - One shared, persistent session store for all games (Tauri default). No `data_directory`.
 - Frontend: Vite, React, TypeScript, TanStack Router in SPA mode with hash history. Not TanStack Start:
@@ -58,10 +62,10 @@ pnpm build                                        # type-check and bundle the fr
 ## Workflow
 
 Spec, then plan, then code. A change of scope updates the spec under `docs/superpowers/specs/` before
-any code. Items in the spec's backlog (games import, stats, streaks, clipboard capture, recommendation,
-translations, notifications, sync) are not built unless asked.
+any code. The items left in the MVP spec's backlog (share text, history view and editing past days, result
+capture, history export, translations, notifications, sync) are not built unless asked.
 
-Pure logic (`src/routine/`, `src/storage/`) is written test-first. Webview behaviour cannot be unit
+Pure logic (`src/routine/`, `src/storage/`, `src/dles/`) is written test-first. Webview behaviour cannot be unit
 tested: the manual checklist in the plan's last task is the check, on macOS.
 
 ## Looking things up

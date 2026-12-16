@@ -6,7 +6,33 @@ right in the same window, and the "Finished" and "Ignore" buttons record how eac
 The app keeps a streak per game and a routine streak, stored on the machine. Built with Tauri 2,
 React and SQLite.
 
-Scope and non-goals are in the [MVP spec](docs/superpowers/specs/2026-11-03-mvp-design.md).
+![The routine: four of six games finished, Globle playing in the panel, a 12-day routine streak](docs/screenshots/routine-light.png)
+
+Scope and non-goals are in the [MVP spec](docs/superpowers/specs/2026-11-03-mvp-design.md); each later
+feature has its own spec in `docs/superpowers/specs/`. `PRODUCT.md` says who the app is for, and
+`DESIGN.md` describes its look.
+
+## What it does
+
+- The numbered list on the left shows today's state and each game's
+  streak; the current game plays on the right. "Finished" and "Ignore" record the game and move to the
+  next one still to do. When the last game is answered, the day's page tears off and shows the routine
+  streak.
+- A pick of the day shows one game from [dles.gg](https://dles.gg) each day, below the list. Try it in
+  the panel, add it, or draw another one.
+- A fresh install starts with no games and shows a tear-off pad of five games from
+  dles.gg, three well known and two off the beaten path, each with its categories, description and
+  loved count. Try one, add the ones you like, and start with as many as you want. Offline, the pad
+  draws from a shipped list.
+- Keyboard shortcuts work while a game page has focus: Finished `⌘↩`, Ignore `⌘⇧↩`, next and
+  previous game `⌘]` and `⌘[`, Reload `⌘R`, Reload without blocking `⌘⇧R`, Settings `⌘,`, routine
+  `⌘1`. On Windows, `Ctrl` replaces `⌘`.
+- Settings offers a light theme, a dark theme, or the system's.
+- Game lists can be shared, and games load with ads and cookie banners filtered out (both below).
+
+| Starter picks on a fresh install                                                                                                   | The end of the day                                                                                          |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| ![The starter pad: Krillion, a well-known trivia game, with Try, Add, Another one and Next](docs/screenshots/starter-pad-dark.png) | ![Routine done: a 13-day streak, six games finished, in the dark theme](docs/screenshots/day-done-dark.png) |
 
 ## Install
 
