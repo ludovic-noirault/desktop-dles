@@ -169,7 +169,7 @@ Both ship in the app as woff2 (latin and latin-ext) from `src/fonts.css`; the ap
 
 ## Layout
 
-A two-pane window: a resizable sidebar (default 352 px, keyboard-usable resizer) on the left, the game webview and its 70 px newsprint header on the right. The sidebar stacks the board binding (54 px), the stub strip, then the page: weekday, day number, month, a perforation, the numbered list, the pick, and a footer. Page padding is 18/22/16 px; the header uses 26 px side padding and 16 px gaps. List rows are a fixed 38 px grid (22 px number, 16 px tick, text, streak) with a 10 px gap. Spacing runs on 6, 8, 10, 16, 22, 26 px steps. The only breakpoint-like logic is a container query on the done screen's numeral; there are no viewport breakpoints.
+A two-pane window: a resizable sidebar (default 352 px, keyboard-usable resizer) on the left, the game webview and its 70 px newsprint header on the right. The sidebar stacks the board binding (54 px), the stub strip, then the page: weekday, day number, month, a perforation, the numbered list, the pick, and a footer. Page padding is 18/22/16 px; the header uses 26 px side padding and 16 px gaps. List rows are a fixed 38 px grid (22 px number, 16 px tick, text, streak) with a 10 px gap. Spacing runs on 6, 8, 10, 16, 22, 26 px steps. The game panel never gets narrower than 640 px (the sidebar stops short of it, and the window's minimum width is 820 px). A container query on the panel sheds header detail on the way down: the pick trial's Another one and Back turn icon-only with a tip under 960 px, the shortcut hints go under 810 px, and the host under 780 px. The only other breakpoint-like logic is a container query on the done screen's numeral; there are no viewport breakpoints.
 
 ## Elevation & Depth
 

@@ -1,8 +1,14 @@
 export const DEFAULT_SIDEBAR_WIDTH = 352;
 export const MIN_SIDEBAR_WIDTH = 180;
+/** The narrowest game panel whose header still shows every action.
+ * The window's minimum width in `src-tauri/src/lib.rs` is this plus the minimum sidebar. */
+export const MIN_PANEL_WIDTH = 640;
 
 export function clampSidebarWidth(width: number, windowWidth: number): number {
-  const max = Math.max(MIN_SIDEBAR_WIDTH, Math.floor(windowWidth / 2));
+  const max = Math.max(
+    MIN_SIDEBAR_WIDTH,
+    Math.min(Math.floor(windowWidth / 2), windowWidth - MIN_PANEL_WIDTH),
+  );
   return Math.min(max, Math.max(MIN_SIDEBAR_WIDTH, width));
 }
 

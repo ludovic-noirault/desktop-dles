@@ -158,11 +158,13 @@ export function PanelHeader(props: GameProps | TrialProps | PadTrialProps) {
             type="button"
             className="act"
             ref={props.anotherRef}
+            aria-label={strings.pick.another}
+            data-tip={strings.pick.another}
             disabled={props.busy}
             onClick={props.onAnother}
           >
             <Shuffle aria-hidden="true" size={16} />
-            {strings.pick.another}
+            <span className="label">{strings.pick.another}</span>
           </button>
           <button
             type="button"
@@ -174,9 +176,15 @@ export function PanelHeader(props: GameProps | TrialProps | PadTrialProps) {
             {strings.pick.add}
           </button>
           {props.onBack && (
-            <button type="button" className="act" onClick={props.onBack}>
+            <button
+              type="button"
+              className="act"
+              aria-label={strings.starter.back}
+              data-tip={strings.starter.back}
+              onClick={props.onBack}
+            >
               <CornerUpLeft aria-hidden="true" size={16} />
-              {strings.starter.back}
+              <span className="label">{strings.starter.back}</span>
             </button>
           )}
         </>

@@ -1380,6 +1380,7 @@ button[aria-pressed="true"]:not(.primary) {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  container: panel / inline-size;
 }
 .panel-header {
   height: 70px;
@@ -1478,7 +1479,11 @@ button[aria-pressed="true"]:not(.primary) {
 }
 /* Icon-only buttons: the label shows on hover and keyboard focus, inside the
    header or the sidebar, never below the header where the game page sits. */
-.panel-header .chevron::after {
+/* The chevron's tip sits left of the whole split, so it anchors on .split. */
+.panel-header .act[data-tip]:not(.chevron) {
+  position: relative;
+}
+.panel-header .act[data-tip]::after {
   content: attr(data-tip);
   position: absolute;
   right: 100%;
@@ -1499,6 +1504,28 @@ button[aria-pressed="true"]:not(.primary) {
 .panel-header .chevron:hover::after,
 .panel-header .chevron:focus-visible::after {
   visibility: visible;
+}
+/* The panel never gets narrower than 640 px (sidebarWidth.ts), and the header
+   sheds detail on the way down so its last action stays whole. The widths were
+   measured with the longest labels: the Windows shortcut hints, and the pick
+   trial's four buttons with "Back to the picks". */
+@container panel (width < 810px) {
+  .panel-header kbd {
+    display: none;
+  }
+}
+@container panel (width < 960px) {
+  .panel-header .act .label {
+    display: none;
+  }
+  .panel-header .act[data-tip]:is(:hover, :focus-visible)::after {
+    visibility: visible;
+  }
+}
+@container panel (width < 780px) {
+  .panel-header .host {
+    display: none;
+  }
 }
 .game-title {
   flex: 1;
