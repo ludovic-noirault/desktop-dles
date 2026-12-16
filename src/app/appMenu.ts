@@ -7,11 +7,10 @@ import {
 } from "@tauri-apps/api/menu";
 import { strings } from "../strings";
 import { ACCELERATORS, type MenuCommand } from "./menuCommands";
+import { isMac } from "./platform";
 import { pageInset } from "./viewportInset";
 
 let installed: Promise<void> | undefined;
-
-const isMac = () => navigator.userAgent.includes("Mac");
 
 async function build(onCommand: (c: MenuCommand) => void) {
   const command = (id: MenuCommand, text: string) =>

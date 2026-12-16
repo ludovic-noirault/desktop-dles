@@ -2,7 +2,6 @@ import { expect, test } from "vitest";
 import {
   buildRoutine,
   dayOutcome,
-  hostOf,
   initRoutine,
   isRoutineDone,
   isValidGameUrl,
@@ -295,12 +294,6 @@ test("stepIndex clamps to the list", () => {
   expect(stepIndex(7, 1, 8)).toBe(7);
   expect(stepIndex(0, -1, 8)).toBe(0);
   expect(stepIndex(0, 1, 0)).toBe(0);
-});
-
-test("hostOf keeps the host without www", () => {
-  expect(hostOf("https://www.farflung.ca/play?x=1")).toBe("farflung.ca");
-  expect(hostOf("https://scrandle.com/")).toBe("scrandle.com");
-  expect(hostOf("not a url")).toBe("not a url");
 });
 
 test("sync with statuses re-applies today's answers of a game that came back", () => {

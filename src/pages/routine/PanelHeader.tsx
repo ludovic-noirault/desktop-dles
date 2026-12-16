@@ -6,20 +6,19 @@ import {
   type MenuCommand,
   shortcutLabel,
 } from "../../app/menuCommands";
+import { isMac } from "../../app/platform";
 import { emitMenuCommand } from "../../app/useMenuCommands";
-import { hostOf } from "../../routine/routine";
+import { hostOf } from "../../games/hostOf";
 import type { DayStatus } from "../../routine/types";
 import { strings } from "../../strings";
 
-const mac = navigator.userAgent.includes("Mac");
-
 /** `CmdOrCtrl+Shift+R` as `aria-keyshortcuts` writes it: `Meta+Shift+R`. */
 function ariaShortcut(accelerator: string): string {
-  return accelerator.replace("CmdOrCtrl", mac ? "Meta" : "Control");
+  return accelerator.replace("CmdOrCtrl", isMac() ? "Meta" : "Control");
 }
 
 function Kbd({ command }: { command: MenuCommand }) {
-  return <kbd>{shortcutLabel(ACCELERATORS[command], mac)}</kbd>;
+  return <kbd>{shortcutLabel(ACCELERATORS[command], isMac())}</kbd>;
 }
 
 type Common = {
