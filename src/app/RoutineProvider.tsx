@@ -47,7 +47,14 @@ import { applyTheme } from "./theme";
 // A second openDb() opens a new pool on which the plugin skips migrations.
 let dbPromise: Promise<Db> | undefined;
 export const getDb = (): Promise<Db> => {
-  dbPromise ??= openDb();
+  if (!dbPromise) {
+    const opening = openDb();
+    dbPromise = opening;
+    // A rejected open must not stay cached, or Retry would get the same rejection.
+    opening.catch(() => {
+      if (dbPromise === opening) dbPromise = undefined;
+    });
+  }
   return dbPromise;
 };
 
