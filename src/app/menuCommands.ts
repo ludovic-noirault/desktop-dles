@@ -53,12 +53,7 @@ export function routeCommand(
   // trial counts as a game even with an empty routine.
   if (ctx.trying && (command === "finished" || command === "ignore"))
     return null;
-  const hasPanel = ctx.hasGame || ctx.trying;
-  return RELOAD.has(command)
-    ? hasPanel
-      ? command
-      : null
-    : ctx.hasGame
-      ? command
-      : null;
+  // Reload acts on the panel; every other command needs the routine's current game.
+  if (RELOAD.has(command)) return ctx.hasGame || ctx.trying ? command : null;
+  return ctx.hasGame ? command : null;
 }

@@ -366,6 +366,9 @@ export function RoutinePage() {
       </div>
     );
 
+  let pageClass: string | undefined;
+  if (ended) pageClass = outcome === "closed" ? "ended closed" : "ended";
+
   return (
     <div className="routine">
       <aside
@@ -381,17 +384,11 @@ export function RoutinePage() {
         }}
       >
         <Board
-          pageClass={
-            ended
-              ? outcome === "closed"
-                ? "ended closed"
-                : "ended"
-              : undefined
-          }
+          pageClass={pageClass}
           sheet={sheet}
           stub={ended && outcome === "closed"}
         >
-          {outcome !== "open" && ended ? (
+          {ended ? (
             <DonePage
               outcome={outcome}
               day={state.day}
