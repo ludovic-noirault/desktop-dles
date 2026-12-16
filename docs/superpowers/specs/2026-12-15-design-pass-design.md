@@ -115,7 +115,8 @@ became calls 22 and 23.
 15. Empty list: the Routine page keeps today's page and the pick of the day. The list area says "No games
     yet" with "Add a game" and "Import a list…", both going to Settings. The panel shows a short welcome on
     paper, or the pick when tried. This reverses the daily-pick rule "The pick is for people who already
-    have a routine" (`src/dles/useDailyPick.ts:41`); that spec gets a pointer here.
+    have a routine" (`src/dles/useDailyPick.ts:41`); that spec gets a pointer here. Since 2026-12-16 a fresh
+    install shows the starter pad in place of the welcome (`2026-12-16-starter-picks-design.md`).
 16. The top bar (`AppShell.tsx`) goes away: the board binding at the top of the sidebar carries the app
     name and a "Settings" link; Settings carries a way back to the routine. The game panel gains the
     top bar's height.

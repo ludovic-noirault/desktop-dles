@@ -207,8 +207,8 @@ DELETE FROM games WHERE EXISTS (SELECT 1 FROM settings WHERE key = 'starter');
 ### Task 7: The pad on screen
 
 **Files:**
-- Create: `src/dles/StarterPad.tsx`
-- Modify: `src/pages/RoutinePage.tsx`, `src/strings.ts`, `src/styles.css`
+- Create: `src/pages/routine/StarterPad.tsx` (not `src/dles/`: it would collide with `starterPad.ts` on macOS's case-insensitive disk), `src/dles/StarterProvider.tsx` (mounted above the router in `src/main.tsx`, because Settings unmounts the routine page)
+- Modify: `src/pages/RoutinePage.tsx`, `src/pages/routine/PanelHeader.tsx`, `src/dles/useStarter.ts`, `src/dles/starterPad.ts`, `src/strings.ts`, `src/styles.css`, `src/tokens.css` (`--desk`), `src/theme/contrast.test.ts` (desk pairs)
 
 **Interfaces:**
 - Consumes: `useStarter` (Task 5), `TrialTarget` (Task 6).
@@ -226,8 +226,8 @@ DELETE FROM games WHERE EXISTS (SELECT 1 FROM settings WHERE key = 'starter');
 **Files:**
 - Modify: `docs/superpowers/specs/2026-11-03-mvp-design.md` (backlog item 9 points here), `docs/superpowers/specs/2026-12-15-design-pass-design.md` (call 15 points here), `PRODUCT.md` (Capabilities: the starter pad), `DESIGN.md` (Components: the starter pad), this plan (ticks)
 
-- [ ] **Step 1: Update the four docs**, one or two lines each.
-- [ ] **Step 2: Run every gate**: `pnpm test && pnpm lint && pnpm build` and `(cd src-tauri && cargo test && cargo clippy -- -D warnings)`. Expected: all PASS.
+- [x] **Step 1: Update the four docs**, one or two lines each.
+- [x] **Step 2: Run every gate**: `pnpm test && pnpm lint && pnpm build` and `(cd src-tauri && cargo test && cargo clippy -- -D warnings)`. Expected: all PASS.
 - [ ] **Step 3: Ludo runs the macOS checklist** with `pnpm tauri dev`, the app quit and `desktop-dles.db` with its `-wal` and `-shm` files moved out of `~/Library/Application Support/io.github.ludovicnoirault.desktopdles/` first. Each item ticked here by him:
   - [ ] Fresh launch: the pad shows "Finding games…", then three well-known pages and two unusual, each with categories, description and a loved count.
   - [ ] Add tears the page off and the game appears in the sidebar list; Undo takes it back out.

@@ -54,6 +54,10 @@ discovery: the pick of the day is part of the core, not a bonus.
   "Finished", "Ignore", "Reload", "Reload without blocking"; footer with "N/M finished today" and the
   routine streak; the pick of the day with hover synopses, a trial in the panel, "Add to routine" and
   "Another one"; a resizable sidebar.
+- Starter pad: a fresh install starts with no games and shows, in the game panel, a tear-off pad of five
+  suggested games (three well known, two off the beaten path) from dles.gg
+  with Try, Add, Another one and Next; offline it falls back to a shipped list. "Show starter picks" reopens
+  it on an empty routine.
 - Settings page: add, edit, remove and reorder games (drag handle), shuffle order on launch, import and
   export of game lists, updates.
 - Startup splash, offline page with retry, in-app updater.
