@@ -11,6 +11,10 @@ use tauri_plugin_sql::{Migration, MigrationKind};
 
 const WINDOW_WIDTH: f64 = 1200.0;
 const WINDOW_HEIGHT: f64 = 800.0;
+// The narrowest sidebar (180) plus the narrowest game panel (640), as in
+// `src/app/sidebarWidth.ts`: below that the panel header cuts off its actions.
+const MIN_WINDOW_WIDTH: f64 = 820.0;
+const MIN_WINDOW_HEIGHT: f64 = 600.0;
 
 pub fn run() {
     let migrations = vec![
@@ -76,6 +80,7 @@ pub fn run() {
             let window = WindowBuilder::new(app, "main")
                 .title("Desktop Dles")
                 .inner_size(WINDOW_WIDTH, WINDOW_HEIGHT)
+                .min_inner_size(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
                 .build()?;
             window.add_child(
                 // Native drag and drop is off on `ui` only: HTML5 file drops need that on Windows,
