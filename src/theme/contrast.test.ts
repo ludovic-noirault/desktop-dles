@@ -18,6 +18,9 @@ const UI_PAIRS = [
   // at least 3
   ["--red", "--paper"],
   ["--focus", "--paper"],
+  ["--focus", "--board"],
+  ["--disabled-ink", "--paper"],
+  ["--disabled-border", "--paper"],
   ["--rule", "--paper"],
 ] as const;
 

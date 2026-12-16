@@ -24,7 +24,32 @@ input {
 }
 :focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+input,
+textarea {
+  caret-color: var(--ink);
+}
+* {
+  scrollbar-color: var(--rule) transparent;
+  scrollbar-width: thin;
+}
+/* WebKit (macOS WebView) and engines without scrollbar-color. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--rule);
+  border: 2px solid var(--paper);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 button {
@@ -41,8 +66,17 @@ button:has(> svg:only-child) {
   justify-content: center;
   padding: 0.35rem 0.5rem;
 }
-button:disabled {
-  opacity: 0.45;
+/* Muted ink and a dashed frame, never opacity on text. */
+:is(
+  button,
+  .splash-page button,
+  .export-dialog button,
+  .update-section button
+):disabled {
+  border-color: var(--disabled-border);
+  border-style: dashed;
+  background: none;
+  color: var(--disabled-ink);
   cursor: default;
 }
 button.primary {
@@ -170,7 +204,8 @@ button.primary {
 }
 .stubs i {
   flex: 1;
-  background: var(--paper);
+  background: var(--stub);
+  /* Each stub is torn on its own: depth and tooth position differ, fixed in CSS. */
   clip-path: polygon(
     0 0,
     100% 0,
@@ -180,6 +215,96 @@ button.primary {
     35% 100%,
     12% 55%,
     0 100%
+  );
+}
+.stubs i:nth-child(1) {
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 78% 100%, 52% 40%, 24% 85%, 0 55%);
+}
+.stubs i:nth-child(2) {
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 70% 35%, 46% 100%, 20% 50%, 0 90%);
+}
+.stubs i:nth-child(3) {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 35%,
+    90% 75%,
+    64% 100%,
+    38% 45%,
+    14% 95%,
+    0 60%
+  );
+}
+.stubs i:nth-child(4) {
+  clip-path: polygon(0 0, 100% 0, 100% 90%, 80% 50%, 55% 85%, 30% 30%, 0 70%);
+}
+.stubs i:nth-child(5) {
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 72% 100%, 48% 60%, 26% 100%, 0 40%);
+}
+.stubs i:nth-child(6) {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 70%,
+    88% 30%,
+    60% 90%,
+    34% 55%,
+    10% 100%,
+    0 75%
+  );
+}
+.stubs i:nth-child(7) {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 40%,
+    82% 85%,
+    58% 35%,
+    40% 100%,
+    16% 50%,
+    0 80%
+  );
+}
+.stubs i:nth-child(8) {
+  clip-path: polygon(0 0, 100% 0, 100% 85%, 74% 55%, 50% 100%, 22% 35%, 0 65%);
+}
+.stubs i:nth-child(9) {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 50%,
+    92% 95%,
+    66% 45%,
+    42% 80%,
+    18% 30%,
+    0 90%
+  );
+}
+.stubs i:nth-child(10) {
+  clip-path: polygon(0 0, 100% 0, 100% 65%, 76% 100%, 54% 50%, 28% 90%, 0 45%);
+}
+.stubs i:nth-child(11) {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 30%,
+    84% 70%,
+    62% 100%,
+    36% 40%,
+    12% 75%,
+    0 100%
+  );
+}
+.stubs i:nth-child(12) {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 75%,
+    80% 40%,
+    56% 95%,
+    30% 55%,
+    8% 100%,
+    0 50%
   );
 }
 .page-slot {
@@ -374,52 +499,40 @@ button.primary {
 .page > * {
   flex: none;
 }
+.pick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pick-card .pick-actions button {
+  padding: 6px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+/* The pick is printed on the page under a rule, like an entry of the calendar. */
 .pick-card {
   margin-top: 12px;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  column-gap: 0.5rem;
-  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
 }
-.pick-label {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  margin: 0 0 0.25rem;
-  font-size: 0.75rem;
+.pick-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--muted);
-}
-.pick-card.selected {
-  background: color-mix(in srgb, var(--red) 14%, transparent);
-  border-color: var(--red);
-}
-.pick-name,
-.pick-category {
-  grid-column: 1;
-  min-width: 0;
   overflow-wrap: anywhere;
 }
-button.pick-name {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
-}
 .pick-category {
+  margin-top: 2px;
   font-size: 0.8rem;
   color: var(--muted);
 }
 .pick-face {
-  grid-column: 1;
-  grid-row: 2;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -443,19 +556,15 @@ button.pick-name {
   }
 }
 .pick-error {
-  grid-column: 1 / -1;
-  margin: 0 0 0.4rem;
+  margin: 0.25rem 0 0.4rem;
   color: var(--error);
   font-weight: 600;
 }
 .pick-none {
-  grid-column: 1 / -1;
-  margin: 0;
+  margin: 0.25rem 0 0;
   color: var(--muted);
 }
 .pick-retry {
-  grid-column: 1 / -1;
-  justify-self: start;
   padding: 4px 12px;
   border: 1.5px solid var(--ink);
   border-radius: 4px;
@@ -499,12 +608,6 @@ button.pick-name {
   text-align: center;
   text-wrap: balance;
 }
-.pick-actions {
-  grid-column: 2;
-  grid-row: 2;
-  display: flex;
-  gap: 0.35rem;
-}
 .synopsis-bubble {
   position: absolute;
   left: 22px;
@@ -544,6 +647,12 @@ button.pick-name {
   align-items: baseline;
   gap: 0.75rem;
   font-variant-numeric: tabular-nums;
+}
+.foot-line b {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1;
 }
 .foot-ended {
   margin: 4px 0 0;
@@ -892,8 +1001,11 @@ button.primary[aria-pressed="true"] {
 button[aria-pressed="true"]:not(.primary) {
   background: color-mix(in srgb, var(--red) 14%, transparent);
 }
-button.pick-name[aria-pressed="true"] {
-  background: none;
+/* The pick being tried: an ink plate, like the current game in the list. */
+.pick-actions button[aria-pressed="true"] {
+  background: var(--plate);
+  border-color: var(--plate);
+  color: var(--plate-ink);
 }
 .routine main {
   flex: 1;
@@ -917,7 +1029,7 @@ button.pick-name[aria-pressed="true"] {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 22px;
-  color: var(--red-ink);
+  color: var(--ink);
   white-space: nowrap;
 }
 .panel-header h1 {
@@ -1018,31 +1130,6 @@ button.pick-name[aria-pressed="true"] {
 }
 .panel-header .chevron:hover::after,
 .panel-header .chevron:focus-visible::after {
-  visibility: visible;
-}
-.pick-actions button[data-tip] {
-  position: relative;
-}
-.pick-actions button[data-tip]::after {
-  content: attr(data-tip);
-  position: absolute;
-  right: 0;
-  bottom: 100%;
-  margin-bottom: 6px;
-  z-index: 2;
-  padding: 4px 8px;
-  border: 1.5px solid var(--ink);
-  border-radius: 4px;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  pointer-events: none;
-  visibility: hidden;
-}
-.pick-actions button[data-tip]:hover::after,
-.pick-actions button[data-tip]:focus-visible::after {
   visibility: visible;
 }
 .game-title {
