@@ -71,7 +71,8 @@ button:has(> svg:only-child) {
   button,
   .splash-page button,
   .export-dialog button,
-  .update-section button
+  .update-section button,
+  .pick-card .pick-actions button
 ):disabled {
   border-color: var(--disabled-border);
   border-style: dashed;
