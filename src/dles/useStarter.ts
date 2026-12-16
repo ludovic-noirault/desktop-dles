@@ -93,10 +93,10 @@ export function useStarter(routine: Game[]) {
       () => dailyPick().then((api) => api.lovedGames(dayRef.current)),
       () => keysOf(routineRef.current, pickRef.current),
     )
-      .then(({ source, pages, fromDles }) => {
+      .then(({ source, pages }) => {
         if (cancelled) return;
         setSource(source);
-        dispatch({ type: "loaded", pages, fromDles });
+        dispatch({ type: "loaded", pages });
       })
       .catch(console.error);
     return () => {

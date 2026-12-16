@@ -30,7 +30,6 @@ function ready(count = 3, current = 0): Extract<PadState, { status: "ready" }> {
     pages,
     current,
     shown: new Set(pages.map((p) => gameUrlKey(p.url) as string)),
-    fromDles: true,
   };
 }
 
@@ -50,17 +49,14 @@ afterEach(() => {
 
 describe("loadSource", () => {
   it("uses dles.gg when it answers in time", async () => {
-    const out = await loadSource(async () => lovedList);
-    expect(out.fromDles).toBe(true);
-    expect(out.source.known).toHaveLength(20);
+    const source = await loadSource(async () => lovedList);
+    expect(source).not.toBe(STARTER_FALLBACK);
+    expect(source.known).toHaveLength(20);
   });
 
   it("falls back on null, on an empty list, and after 3000 ms", async () => {
-    expect(await loadSource(async () => null)).toEqual({
-      source: STARTER_FALLBACK,
-      fromDles: false,
-    });
-    expect((await loadSource(async () => [])).fromDles).toBe(false);
+    expect(await loadSource(async () => null)).toBe(STARTER_FALLBACK);
+    expect(await loadSource(async () => [])).toBe(STARTER_FALLBACK);
 
     vi.useFakeTimers();
     const slow = loadSource(
@@ -69,7 +65,7 @@ describe("loadSource", () => {
     );
     await vi.advanceTimersByTimeAsync(3000);
     const out = await slow;
-    expect(out).toEqual({ source: STARTER_FALLBACK, fromDles: false });
+    expect(out).toBe(STARTER_FALLBACK);
     await vi.advanceTimersByTimeAsync(1000);
   });
 });
@@ -79,13 +75,12 @@ describe("loadPad", () => {
 
   it("draws five pages from dles.gg when it answers", async () => {
     const out = await loadPad(async () => lovedList, none);
-    expect(out.fromDles).toBe(true);
+    expect(out.source).not.toBe(STARTER_FALLBACK);
     expect(out.pages).toHaveLength(5);
   });
 
   it("draws from the shipped list when the loved list rejects", async () => {
     const out = await loadPad(() => Promise.reject(new Error("down")), none);
-    expect(out.fromDles).toBe(false);
     expect(out.source).toBe(STARTER_FALLBACK);
     expect(out.pages).toHaveLength(5);
   });
@@ -95,7 +90,6 @@ describe("loadPad", () => {
     const broken = [{ ...lovedList[0], url: undefined as unknown as string }];
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const out = await loadPad(async () => broken, none);
-    expect(out.fromDles).toBe(false);
     expect(out.source).toBe(STARTER_FALLBACK);
     expect(out.pages).toHaveLength(5);
   });
@@ -110,7 +104,6 @@ describe("loadPad", () => {
         throw new Error("bad loved list");
       },
     );
-    expect(out.fromDles).toBe(false);
     expect(out.source).toBe(STARTER_FALLBACK);
     expect(out.pages).toHaveLength(5);
   });
@@ -131,7 +124,6 @@ describe("padReducer", () => {
     const next = padReducer(state, {
       type: "loaded",
       pages: [page(9)],
-      fromDles: false,
     });
     expect(next).toBe(state);
   });
@@ -139,9 +131,9 @@ describe("padReducer", () => {
   it("turns loading into ready on load", () => {
     const next = padReducer(
       { status: "loading" },
-      { type: "loaded", pages: [page(1), page(2)], fromDles: true },
+      { type: "loaded", pages: [page(1), page(2)] },
     );
-    expect(next).toMatchObject({ status: "ready", current: 0, fromDles: true });
+    expect(next).toMatchObject({ status: "ready", current: 0 });
     if (next.status === "ready") expect(next.shown.size).toBe(2);
   });
 

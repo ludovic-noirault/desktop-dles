@@ -19,11 +19,10 @@ export type PadState =
       current: number;
       // Keys of every game drawn in this pad, swapped out ones included.
       shown: ReadonlySet<string>;
-      fromDles: boolean;
     };
 
 export type PadAction =
-  | { type: "loaded"; pages: StarterGame[]; fromDles: boolean }
+  | { type: "loaded"; pages: StarterGame[] }
   | { type: "goto"; index: number }
   | { type: "next" }
   | { type: "swapped"; index: number; game: StarterGame };
@@ -41,7 +40,6 @@ export function padReducer(state: PadState, action: PadAction): PadState {
       pages: action.pages,
       current: 0,
       shown: new Set(keysOf(action.pages)),
-      fromDles: action.fromDles,
     };
   }
   if (state.status !== "ready") return state;
@@ -88,16 +86,15 @@ export async function loadSource(
   lovedGames: () => Promise<LovedGame[] | null>,
   timeoutMs = 3000,
   toSource: (loved: LovedGame[]) => StarterSource = sourceFromLoved,
-): Promise<{ source: StarterSource; fromDles: boolean }> {
-  const fallback = { source: STARTER_FALLBACK, fromDles: false };
+): Promise<StarterSource> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<null>((resolve) => {
     timer = setTimeout(() => resolve(null), timeoutMs);
   });
   try {
     const loved = await Promise.race([lovedGames().catch(() => null), timeout]);
-    if (!loved || loved.length === 0) return fallback;
-    return { source: toSource(loved), fromDles: true };
+    if (!loved || loved.length === 0) return STARTER_FALLBACK;
+    return toSource(loved);
   } finally {
     clearTimeout(timer);
   }
@@ -114,20 +111,15 @@ export async function loadPad(
   exclude: () => ReadonlySet<string>,
   timeoutMs?: number,
   toSource?: (loved: LovedGame[]) => StarterSource,
-): Promise<{ source: StarterSource; pages: StarterGame[]; fromDles: boolean }> {
+): Promise<{ source: StarterSource; pages: StarterGame[] }> {
   try {
-    const { source, fromDles } = await loadSource(
-      lovedGames,
-      timeoutMs,
-      toSource,
-    );
-    return { source, pages: drawPad(source, exclude()), fromDles };
+    const source = await loadSource(lovedGames, timeoutMs, toSource);
+    return { source, pages: drawPad(source, exclude()) };
   } catch (error) {
     console.error(error);
     return {
       source: STARTER_FALLBACK,
       pages: drawPad(STARTER_FALLBACK, exclude()),
-      fromDles: false,
     };
   }
 }
