@@ -100,6 +100,21 @@ describe("loadPad", () => {
     expect(out.pages).toHaveLength(5);
   });
 
+  it("draws from the shipped list when the source conversion throws", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const out = await loadPad(
+      async () => lovedList,
+      none,
+      undefined,
+      () => {
+        throw new Error("bad loved list");
+      },
+    );
+    expect(out.fromDles).toBe(false);
+    expect(out.source).toBe(STARTER_FALLBACK);
+    expect(out.pages).toHaveLength(5);
+  });
+
   it("reads the exclusions at draw time", async () => {
     const wordle = "nytimes.com/games/wordle";
     const out = await loadPad(

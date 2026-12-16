@@ -266,7 +266,7 @@ export function StarterPad({
             key="another"
             className="pad-btn"
             type="button"
-            disabled={!swappable[current]}
+            disabled={added || !swappable[current]}
             onClick={() => {
               setTurnAt(current);
               onAnother(current);
@@ -312,7 +312,7 @@ export function StarterPad({
                   key={p.url}
                   type="button"
                   className={isAdded(p, routine) ? "pad-stub torn" : "pad-stub"}
-                  aria-label={strings.starter.page(i + 1)}
+                  aria-label={strings.starter.page(i + 1, isAdded(p, routine))}
                   aria-current={i === current ? "step" : undefined}
                   onClick={() => onGoto(i)}
                 >

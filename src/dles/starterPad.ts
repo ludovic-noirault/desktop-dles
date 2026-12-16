@@ -87,6 +87,7 @@ export function gameToUndo(page: StarterGame, routine: Game[]): Game | null {
 export async function loadSource(
   lovedGames: () => Promise<LovedGame[] | null>,
   timeoutMs = 3000,
+  toSource: (loved: LovedGame[]) => StarterSource = sourceFromLoved,
 ): Promise<{ source: StarterSource; fromDles: boolean }> {
   const fallback = { source: STARTER_FALLBACK, fromDles: false };
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -96,7 +97,7 @@ export async function loadSource(
   try {
     const loved = await Promise.race([lovedGames().catch(() => null), timeout]);
     if (!loved || loved.length === 0) return fallback;
-    return { source: sourceFromLoved(loved), fromDles: true };
+    return { source: toSource(loved), fromDles: true };
   } finally {
     clearTimeout(timer);
   }
@@ -104,7 +105,7 @@ export async function loadSource(
 
 /**
  * The source and the pages of a new pad. Never leaves the pad empty: a loved
- * list that fails, or a draw that throws on it, gives a draw from the shipped
+ * list that fails, converts badly, or a draw that throws on it, gives a draw from the shipped
  * list. `exclude` is read once the source is known, so games added meanwhile
  * stay out of the draw.
  */
@@ -112,12 +113,16 @@ export async function loadPad(
   lovedGames: () => Promise<LovedGame[] | null>,
   exclude: () => ReadonlySet<string>,
   timeoutMs?: number,
+  toSource?: (loved: LovedGame[]) => StarterSource,
 ): Promise<{ source: StarterSource; pages: StarterGame[]; fromDles: boolean }> {
-  const { source, fromDles } = await loadSource(lovedGames, timeoutMs);
   try {
+    const { source, fromDles } = await loadSource(
+      lovedGames,
+      timeoutMs,
+      toSource,
+    );
     return { source, pages: drawPad(source, exclude()), fromDles };
   } catch (error) {
-    if (source === STARTER_FALLBACK) throw error;
     console.error(error);
     return {
       source: STARTER_FALLBACK,

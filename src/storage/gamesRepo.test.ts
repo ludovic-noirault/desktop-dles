@@ -25,7 +25,7 @@ beforeEach(async () => {
   await seedSampleGames(db);
 });
 
-test("fresh database lists the four seeded games in order", async () => {
+test("sample games list in position order", async () => {
   expect((await listGames(db)).map((x) => x.name)).toEqual([
     "Wordle",
     "Scrandle",

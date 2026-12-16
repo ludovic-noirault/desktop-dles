@@ -188,6 +188,8 @@ export function RoutinePage() {
 
   const width = clampSidebarWidth(draftWidth ?? sidebarWidth, windowWidth);
   const select = (index: number) => {
+    // With the pad open a sidebar click acts as Start, then shows that game.
+    if (starter.open) starter.finish().catch(console.error);
     setTrial(null);
     setShowToday(true);
     dispatch({ type: "select", index });

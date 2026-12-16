@@ -74,7 +74,8 @@ export const strings = {
     skip: "Skip",
     loading: "Finding games…",
     reopen: "Show starter picks",
-    page: (n: number) => `Page ${n}`,
+    page: (n: number, added: boolean) =>
+      added ? `Page ${n}, added` : `Page ${n}`,
     // Beside the count of games in the routine: "2 added".
     count: "added",
   },

@@ -152,7 +152,8 @@ export function useGamePanel(args: {
   };
 
   const addPick = () => {
-    if (trial?.source === "pick") pendingSelect.current = trial.url;
+    // With the pad open the trial returns to the pad, which holds no panel to select in.
+    if (trial?.source === "pick" && !padOpen) pendingSelect.current = trial.url;
     add()
       .then((ran) => {
         if (!ran) pendingSelect.current = null;
