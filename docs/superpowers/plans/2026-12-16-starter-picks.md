@@ -198,11 +198,11 @@ DELETE FROM games WHERE EXISTS (SELECT 1 FROM settings WHERE key = 'starter');
   - `useGamePanel` takes `trial: TrialTarget | null` and `padOpen: boolean` in place of deriving the trial from `pick`. It returns `showTrial`, `hasPanel` (false while `padOpen` and no trial), `reloadCurrent`, `panelRef`.
   - `PanelHeader` gains `kind: "pad-trial"` with `name`, `url`, `loved: number | null`, `busy`, `onAdd()`, `onBack()`.
 
-- [ ] **Step 1: Move the trial state up** to `RoutinePage` as one `TrialTarget | null`. The rule "a vanished or replaced pick ends its trial" applies to `source: "pick"` only; a change of the pick during a pad trial leaves it alone. One trial at a time: setting a target replaces the other.
-- [ ] **Step 2: Add the `pad-trial` header**: position slot reads `strings.starter.trying`, then the name, the host, `strings.starter.loved(n)` when `loved` is not null, Reload, "Add" (`strings.starter.add`, or `strings.starter.added` disabled when already in the routine) and "Back to the picks". Load the `design` skill first.
-- [ ] **Step 3: Menu context.** While the pad is open and no trial runs, `useMenuCommands` gets `hasGame: false`.
-- [ ] **Step 4: Run** `pnpm test && pnpm lint && pnpm build`. Expected: PASS. The pick trial behaves as before (checked in Task 8).
-- [ ] **Step 5: Commit** `refactor(routine): one trial target for the pick and the pad`.
+- [x] **Step 1: Move the trial state up** to `RoutinePage` as one `TrialTarget | null`. The rule "a vanished or replaced pick ends its trial" applies to `source: "pick"` only; a change of the pick during a pad trial leaves it alone. One trial at a time: setting a target replaces the other.
+- [x] **Step 2: Add the `pad-trial` header**: position slot reads `strings.starter.trying`, then the name, the host, `strings.starter.loved(n)` when `loved` is not null, Reload, "Add" (`strings.starter.add`, or `strings.starter.added` disabled when already in the routine) and "Back to the picks". Load the `design` skill first.
+- [x] **Step 3: Menu context.** While the pad is open and no trial runs, `useMenuCommands` gets `hasGame: false`.
+- [x] **Step 4: Run** `pnpm test && pnpm lint && pnpm build`. Expected: PASS. The pick trial behaves as before (checked in Task 8).
+- [x] **Step 5: Commit** `refactor(routine): one trial target for the pick and the pad`.
 
 ### Task 7: The pad on screen
 

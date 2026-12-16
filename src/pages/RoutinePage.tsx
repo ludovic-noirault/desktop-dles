@@ -7,8 +7,10 @@ import { clampSidebarWidth } from "../app/sidebarWidth";
 import { useMenuCommands } from "../app/useMenuCommands";
 import { PickCard, PickExhausted, PickUnavailable } from "../dles/PickCard";
 import { SynopsisBubble } from "../dles/SynopsisBubble";
+import { isAdded } from "../dles/starter";
 import { useDailyPick } from "../dles/useDailyPick";
 import { useRefocus } from "../dles/useRefocus";
+import { useStarter } from "../dles/useStarter";
 import { dayOutcome, stepIndex } from "../routine/routine";
 import { useOnline } from "../startup/useOnline";
 import { strings } from "../strings";
@@ -18,7 +20,7 @@ import { DonePage } from "./routine/DonePage";
 import { GameList } from "./routine/GameList";
 import { PanelHeader } from "./routine/PanelHeader";
 import { useBubble } from "./routine/useBubble";
-import { useGamePanel } from "./routine/useGamePanel";
+import { type TrialTarget, useGamePanel } from "./routine/useGamePanel";
 import { useTear } from "./routine/useTear";
 
 const BUBBLE_ID = "synopsis-bubble";
@@ -35,6 +37,7 @@ export function RoutinePage() {
     endedStreak,
     sidebarWidth,
     saveSidebarWidth,
+    games,
   } = useRoutine();
   const online = useOnline();
   const game = state.order[state.current];
@@ -53,16 +56,37 @@ export function RoutinePage() {
     another,
     retry,
   } = useDailyPick();
-  const {
-    trying,
-    setTrying,
-    showTrial,
-    hasPanel,
-    panelRef,
-    reloadCurrent,
-    tryPick,
-    addPick,
-  } = useGamePanel({ game, order: state.order, pick, dispatch, add });
+  const starter = useStarter(games, pick?.url ?? null);
+  // One trial at a time, for the pick or for a pad page. A pick trial ends with
+  // its pick (added, replaced, day change); a pad trial does not depend on it.
+  const [trialState, setTrial] = useState<TrialTarget | null>(null);
+  const trial =
+    trialState?.source === "pick" && trialState.url !== pick?.url
+      ? null
+      : trialState;
+  useEffect(() => {
+    if (trialState && trial === null) setTrial(null);
+  }, [trialState, trial]);
+  const tryPick = () => {
+    if (pick) setTrial({ source: "pick", name: pick.name, url: pick.url });
+  };
+  const tryPad = (index: number) => {
+    if (starter.state.status !== "ready") return;
+    const page = starter.state.pages[index];
+    if (page) setTrial({ source: "pad", name: page.name, url: page.url });
+  };
+  // `tryPad(index)` opens page `index` of the pad in the trial webview; the pad
+  // calls it through `attempt.pad`.
+  const attempt = { pick: tryPick, pad: tryPad };
+  const { showTrial, hasPanel, panelRef, reloadCurrent, addPick } =
+    useGamePanel({
+      game,
+      order: state.order,
+      trial,
+      padOpen: starter.open,
+      dispatch,
+      add,
+    });
   const { bubble, bubbleRef, bubbleGame, bubbleText, showBubble, hideBubble } =
     useBubble({ order: state.order, pick, info });
   const headerAnother = useRefocus(pickBusy);
@@ -105,8 +129,8 @@ export function RoutinePage() {
   const step = (delta: number) => {
     // Leaving a trial lands on the current game; stepping from the hidden
     // current index would jump over it.
-    if (trying) {
-      setTrying(false);
+    if (showTrial) {
+      setTrial(null);
       return;
     }
     dispatch({
@@ -131,12 +155,17 @@ export function RoutinePage() {
       reload: () => reloadCurrent(true),
       "reload-unblocked": () => reloadCurrent(false),
     },
-    { hasGame: game !== undefined, trying, onRoutine: true },
+    {
+      // An open pad with no trial holds no game: the menu has nothing to act on.
+      hasGame: game !== undefined && !(starter.open && !showTrial),
+      trying: showTrial,
+      onRoutine: true,
+    },
   );
 
   const width = clampSidebarWidth(draftWidth ?? sidebarWidth, windowWidth);
   const select = (index: number) => {
-    setTrying(false);
+    setTrial(null);
     setShowToday(true);
     dispatch({ type: "select", index });
   };
@@ -185,6 +214,16 @@ export function RoutinePage() {
         {footer}
       </div>
     );
+
+  // The tried page of the pad, if the pad still holds it.
+  const padPages = starter.state.status === "ready" ? starter.state.pages : [];
+  const padIndex =
+    trial?.source === "pad"
+      ? padPages.findIndex((p) => p.url === trial.url)
+      : -1;
+  const padPage = padIndex >= 0 ? padPages[padIndex] : undefined;
+  const padLoved = padPage?.loved ?? null;
+  const padAdded = padPage ? isAdded(padPage, games) : false;
 
   let pageClass: string | undefined;
   if (ended) pageClass = outcome === "closed" ? "ended closed" : "ended";
@@ -240,7 +279,7 @@ export function RoutinePage() {
                   ? BUBBLE_ID
                   : undefined
               }
-              onTry={tryPick}
+              onTry={attempt.pick}
               onAdd={addPick}
               onAnother={() => another().catch(console.error)}
               onFocusIn={() =>
@@ -276,7 +315,23 @@ export function RoutinePage() {
         }}
       />
       <main>
-        {showTrial && pick ? (
+        {trial?.source === "pad" ? (
+          <PanelHeader
+            kind="pad-trial"
+            name={trial.name}
+            url={trial.url}
+            loved={padLoved}
+            added={padAdded}
+            busy={starter.busy}
+            onReload={() => reloadCurrent(true)}
+            onAdd={() => {
+              if (padIndex < 0) return;
+              starter.add(padIndex);
+              setTrial(null);
+            }}
+            onBack={() => setTrial(null)}
+          />
+        ) : trial && pick ? (
           <PanelHeader
             kind="trial"
             name={pick.name}

@@ -55,6 +55,13 @@ export const strings = {
     retry: "Retry",
     exhausted: "No other pick today",
   },
+  starter: {
+    trying: "Starter pick",
+    loved: (n: number) => `♥ ${n} on dles.gg`,
+    add: "Add",
+    added: "Added",
+    back: "Back to the picks",
+  },
   routine: {
     finished: "Finished",
     ignore: "Ignore",

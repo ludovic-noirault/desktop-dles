@@ -1,4 +1,4 @@
-import { ChevronDown, Plus, Shuffle } from "lucide-react";
+import { ChevronDown, CornerUpLeft, Plus, Shuffle } from "lucide-react";
 import { type MouseEvent, type Ref, useRef } from "react";
 import { popupReloadMenu } from "../../app/appMenu";
 import {
@@ -44,8 +44,17 @@ type TrialProps = Common & {
   onAdd(): void;
 };
 
+type PadTrialProps = Common & {
+  kind: "pad-trial";
+  loved: number | null;
+  added: boolean;
+  busy: boolean;
+  onAdd(): void;
+  onBack(): void;
+};
+
 /** The 70 px header over the game: position, name, host, then the labelled actions. */
-export function PanelHeader(props: GameProps | TrialProps) {
+export function PanelHeader(props: GameProps | TrialProps | PadTrialProps) {
   const chevron = useRef<HTMLButtonElement>(null);
 
   const openReloadMenu = () => {
@@ -59,10 +68,17 @@ export function PanelHeader(props: GameProps | TrialProps) {
   return (
     <header className="panel-header">
       <span className="pos">
-        {props.kind === "game" ? props.position : strings.pick.trying}
+        {props.kind === "game"
+          ? props.position
+          : props.kind === "trial"
+            ? strings.pick.trying
+            : strings.starter.trying}
       </span>
       <h1>{props.name}</h1>
       <span className="host">{hostOf(props.url)}</span>
+      {props.kind === "pad-trial" && props.loved !== null && (
+        <span className="host">{strings.starter.loved(props.loved)}</span>
+      )}
       <span className="spacer" />
       <div className="split">
         <button
@@ -110,6 +126,28 @@ export function PanelHeader(props: GameProps | TrialProps) {
           >
             {strings.routine.finished}
             <Kbd command="finished" />
+          </button>
+        </>
+      ) : props.kind === "pad-trial" ? (
+        <>
+          <button
+            type="button"
+            className="act"
+            disabled={props.busy || props.added}
+            onClick={props.onAdd}
+          >
+            {props.added ? (
+              strings.starter.added
+            ) : (
+              <>
+                <Plus aria-hidden="true" size={16} />
+                {strings.starter.add}
+              </>
+            )}
+          </button>
+          <button type="button" className="act" onClick={props.onBack}>
+            <CornerUpLeft aria-hidden="true" size={16} />
+            {strings.starter.back}
           </button>
         </>
       ) : (
