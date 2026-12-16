@@ -10,8 +10,9 @@ fn parse_theme(theme: Option<&str>) -> Result<Option<Theme>, String> {
     }
 }
 
-/// Sets the window theme here because `core:window:allow-set-theme` is not in `core:default`
-/// and the capability file stays unchanged.
+/// Sets the window theme here because `core:window:allow-set-theme` is not in `core:default`.
+/// The command is declared in the `build.rs` app manifest and granted by `allow-set-theme` in
+/// `capabilities/ui.json`.
 #[tauri::command]
 pub fn set_theme(window: tauri::Window, theme: Option<String>) -> Result<(), String> {
     window
