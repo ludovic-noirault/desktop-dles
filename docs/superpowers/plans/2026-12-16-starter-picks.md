@@ -173,7 +173,7 @@ DELETE FROM games WHERE EXISTS (SELECT 1 FROM settings WHERE key = 'starter');
   - `export function loadSource(lovedGames: () => Promise<LovedGame[] | null>, timeoutMs?: number): Promise<{ source: StarterSource; fromDles: boolean }>`: default 3000 ms; fallback on null, on `[]` and on timeout.
   - `export function useStarter(routine: Game[], pickUrl: string | null)` in `useStarter.ts`, returning `{ open: boolean; state: PadState; busy: boolean; add(index: number): Promise<void>; undo(index: number): Promise<void>; next(): void; goto(index: number): void; another(index: number): void; finish(): Promise<void>; reopen(): void }`. `open` starts from `getStarter(db) === "due"`; `finish` (Start and Skip) calls `setStarterDone` and closes; `reopen` opens a fresh pad without touching the key.
 
-- [ ] **Step 1: Write the failing tests** in `starterPad.test.ts`:
+- [x] **Step 1: Write the failing tests** in `starterPad.test.ts`:
   - `loadSource uses dles.gg when it answers in time`.
   - `loadSource falls back on null, on an empty list, and after 3000 ms` (fake timers for the last one; a list resolving at 3500 ms is ignored).
   - `padReducer ignores a second load once ready`.
@@ -181,10 +181,10 @@ DELETE FROM games WHERE EXISTS (SELECT 1 FROM settings WHERE key = 'starter');
   - `padReducer swapped replaces one page and adds its key to shown`.
   - `add is ignored while a write runs and on a page already in the routine`: test the guard as a pure function `export function canAdd(page: StarterGame, routine: Game[], busy: boolean): boolean`.
   - `undo of a page whose game left the routine does nothing`: `export function gameToUndo(page: StarterGame, routine: Game[]): Game | null` returns `null`.
-- [ ] **Step 2: Run** `pnpm vitest run src/dles/starterPad.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `starterPad.ts`**, then the thin `useStarter.ts`: it loads once per open, draws with `exclude` = routine keys plus the pick's key, adds and undoes through the repo then `refresh()`, and moves to the next page after an add. "Add" from a trial uses the same `add`.
-- [ ] **Step 4: Run** `pnpm test`. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(dles): starter pad state and loading`.
+- [x] **Step 2: Run** `pnpm vitest run src/dles/starterPad.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `starterPad.ts`**, then the thin `useStarter.ts`: it loads once per open, draws with `exclude` = routine keys plus the pick's key, adds and undoes through the repo then `refresh()`, and moves to the next page after an add. "Add" from a trial uses the same `add`.
+- [x] **Step 4: Run** `pnpm test`. Expected: PASS.
+- [x] **Step 5: Commit** `feat(dles): starter pad state and loading`.
 
 ### Task 6: One trial webview for the pick and the pad
 
