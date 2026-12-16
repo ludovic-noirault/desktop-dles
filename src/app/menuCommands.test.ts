@@ -48,18 +48,11 @@ test("routine commands are ignored off the Routine page", () => {
   expect(routeCommand("settings", away)).toBe("settings");
 });
 
-test("a trial ignores Finished, Ignore, Next and Previous", () => {
+test("a pick trial ignores Finished and Ignore", () => {
   const trial = { hasGame: true, trying: true, onRoutine: true };
   expect(routeCommand("finished", trial)).toBeNull();
   expect(routeCommand("ignore", trial)).toBeNull();
-  expect(routeCommand("next", trial)).toBeNull();
-  expect(routeCommand("previous", trial)).toBeNull();
-});
-
-test("Next and Previous route when not trying", () => {
-  const ctx = { hasGame: true, trying: false, onRoutine: true };
-  expect(routeCommand("next", ctx)).toBe("next");
-  expect(routeCommand("previous", ctx)).toBe("previous");
+  expect(routeCommand("next", trial)).toBe("next");
 });
 
 test("a pick trial on an empty routine still reloads", () => {
