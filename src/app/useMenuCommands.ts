@@ -15,7 +15,7 @@ export function emitMenuCommand(command: MenuCommand) {
  */
 export function useMenuCommands(
   handlers: Partial<Record<MenuCommand, () => void>>,
-  ctx: { hasGame: boolean; onRoutine: boolean },
+  ctx: { hasGame: boolean; trying: boolean; onRoutine: boolean },
 ) {
   const latest = useRef({ handlers, ctx });
   latest.current = { handlers, ctx };

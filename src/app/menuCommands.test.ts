@@ -21,17 +21,17 @@ test("accelerators are unique", () => {
 });
 
 test("commands without a current game are ignored", () => {
-  const empty = { hasGame: false, onRoutine: true };
+  const empty = { hasGame: false, trying: false, onRoutine: true };
   expect(routeCommand("finished", empty)).toBeNull();
   expect(routeCommand("reload", empty)).toBeNull();
   expect(routeCommand("settings", empty)).toBe("settings");
-  expect(routeCommand("finished", { hasGame: true, onRoutine: true })).toBe(
-    "finished",
-  );
+  expect(
+    routeCommand("finished", { hasGame: true, trying: false, onRoutine: true }),
+  ).toBe("finished");
 });
 
 test("routine commands are ignored off the Routine page", () => {
-  const away = { hasGame: true, onRoutine: false };
+  const away = { hasGame: true, trying: false, onRoutine: false };
   const routineOnly: MenuCommand[] = [
     "finished",
     "ignore",
@@ -46,4 +46,18 @@ test("routine commands are ignored off the Routine page", () => {
   expect(routeCommand("next", away)).toBeNull();
   expect(routeCommand("routine", away)).toBe("routine");
   expect(routeCommand("settings", away)).toBe("settings");
+});
+
+test("a pick trial ignores Finished and Ignore", () => {
+  const trial = { hasGame: true, trying: true, onRoutine: true };
+  expect(routeCommand("finished", trial)).toBeNull();
+  expect(routeCommand("ignore", trial)).toBeNull();
+  expect(routeCommand("next", trial)).toBe("next");
+});
+
+test("a pick trial on an empty routine still reloads", () => {
+  const trial = { hasGame: false, trying: true, onRoutine: true };
+  expect(routeCommand("reload", trial)).toBe("reload");
+  expect(routeCommand("reload-unblocked", trial)).toBe("reload-unblocked");
+  expect(routeCommand("finished", trial)).toBeNull();
 });

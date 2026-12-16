@@ -234,7 +234,12 @@ export function RoutinePage() {
   // The native menu drives the routine while a game page holds focus. A held
   // key re-fires: `answer` ignores a call while a write is in flight.
   const step = (delta: number) => {
-    setTrying(false);
+    // Leaving a trial lands on the current game; stepping from the hidden
+    // current index would jump over it.
+    if (trying) {
+      setTrying(false);
+      return;
+    }
     dispatch({
       type: "select",
       index: stepIndex(state.current, delta, total),
@@ -263,7 +268,7 @@ export function RoutinePage() {
       reload: () => reloadCurrent(true),
       "reload-unblocked": () => reloadCurrent(false),
     },
-    { hasGame: game !== undefined, onRoutine: true },
+    { hasGame: game !== undefined, trying, onRoutine: true },
   );
 
   const tryPick = () => setTrying(true);

@@ -302,3 +302,17 @@ test("hostOf keeps the host without www", () => {
   expect(hostOf("https://scrandle.com/")).toBe("scrandle.com");
   expect(hostOf("not a url")).toBe("not a url");
 });
+
+test("sync with statuses re-applies today's answers of a game that came back", () => {
+  // A removed game loses its status in state; the database still holds it.
+  let s = initRoutine([g(1, 0), g(2, 1)], false, DAY, st([[2, "finished"]]));
+  s = routineReducer(s, { type: "sync", games: [g(1, 0)], shuffle: false });
+  expect(s.statuses.has(2)).toBe(false);
+  s = routineReducer(s, {
+    type: "sync",
+    games: [g(1, 0), g(2, 1)],
+    shuffle: false,
+    statuses: st([[2, "finished"]]),
+  });
+  expect(s.statuses.get(2)).toBe("finished");
+});

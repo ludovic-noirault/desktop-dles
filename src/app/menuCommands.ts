@@ -35,13 +35,30 @@ export function shortcutLabel(accelerator: string, mac: boolean): string {
   return parts.map((p) => (p === "CmdOrCtrl" ? "Ctrl" : p)).join("+");
 }
 
+const RELOAD: ReadonlySet<MenuCommand> = new Set([
+  "reload",
+  "reload-unblocked",
+]);
 const ANYWHERE: ReadonlySet<MenuCommand> = new Set(["settings", "routine"]);
 
 /** The command when it applies right now, null when it must be ignored. */
 export function routeCommand(
   command: MenuCommand,
-  ctx: { hasGame: boolean; onRoutine: boolean },
+  ctx: { hasGame: boolean; trying: boolean; onRoutine: boolean },
 ): MenuCommand | null {
   if (ANYWHERE.has(command)) return command;
-  return ctx.hasGame && ctx.onRoutine ? command : null;
+  if (!ctx.onRoutine) return null;
+  // The panel shows the pick, not the routine's current game: answering would
+  // write a status the player never chose. Reload acts on the panel, so a
+  // trial counts as a game even with an empty routine.
+  if (ctx.trying && (command === "finished" || command === "ignore"))
+    return null;
+  const hasPanel = ctx.hasGame || ctx.trying;
+  return RELOAD.has(command)
+    ? hasPanel
+      ? command
+      : null
+    : ctx.hasGame
+      ? command
+      : null;
 }

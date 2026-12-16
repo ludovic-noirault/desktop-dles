@@ -125,6 +125,7 @@ function sync(
   state: RoutineState,
   games: Game[],
   shuffle: boolean,
+  fresh?: ReadonlyMap<number, DayStatus>,
 ): RoutineState {
   let order: Game[];
   if (shuffle) {
@@ -144,7 +145,9 @@ function sync(
       ? stillThere
       : Math.max(0, Math.min(state.current, order.length - 1));
   const ids = new Set(order.map((x) => x.id));
-  const statuses = new Map([...state.statuses].filter(([id]) => ids.has(id)));
+  const statuses = new Map(
+    [...(fresh ?? state.statuses)].filter(([id]) => ids.has(id)),
+  );
   return { order, current, day: state.day, statuses };
 }
 
@@ -160,6 +163,6 @@ export function routineReducer(
     case "day":
       return { ...state, day: action.day, statuses: action.statuses };
     case "sync":
-      return sync(state, action.games, action.shuffle);
+      return sync(state, action.games, action.shuffle, action.statuses);
   }
 }

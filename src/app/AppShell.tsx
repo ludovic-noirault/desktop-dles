@@ -11,7 +11,7 @@ export function AppShell() {
       settings: () => void navigate({ to: "/settings" }),
       routine: () => void navigate({ to: "/" }),
     },
-    { hasGame: false, onRoutine },
+    { hasGame: false, trying: false, onRoutine },
   );
   return (
     <div className="shell">
