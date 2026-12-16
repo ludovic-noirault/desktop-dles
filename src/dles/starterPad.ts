@@ -1,6 +1,7 @@
 import type { Game } from "../routine/types";
 import { gameUrlKey, type LovedGame } from "./catalog";
 import {
+  drawPad,
   isAdded,
   type StarterGame,
   type StarterSource,
@@ -45,7 +46,10 @@ export function padReducer(state: PadState, action: PadAction): PadState {
   if (state.status !== "ready") return state;
   switch (action.type) {
     case "goto":
-      return { ...state, current: action.index };
+      return {
+        ...state,
+        current: Math.max(0, Math.min(action.index, state.pages.length)),
+      };
     case "next":
       return {
         ...state,
@@ -95,5 +99,30 @@ export async function loadSource(
     return { source: sourceFromLoved(loved), fromDles: true };
   } finally {
     clearTimeout(timer);
+  }
+}
+
+/**
+ * The source and the pages of a new pad. Never leaves the pad empty: a loved
+ * list that fails, or a draw that throws on it, gives a draw from the shipped
+ * list. `exclude` is read once the source is known, so games added meanwhile
+ * stay out of the draw.
+ */
+export async function loadPad(
+  lovedGames: () => Promise<LovedGame[] | null>,
+  exclude: () => ReadonlySet<string>,
+  timeoutMs?: number,
+): Promise<{ source: StarterSource; pages: StarterGame[]; fromDles: boolean }> {
+  const { source, fromDles } = await loadSource(lovedGames, timeoutMs);
+  try {
+    return { source, pages: drawPad(source, exclude()), fromDles };
+  } catch (error) {
+    if (source === STARTER_FALLBACK) throw error;
+    console.error(error);
+    return {
+      source: STARTER_FALLBACK,
+      pages: drawPad(STARTER_FALLBACK, exclude()),
+      fromDles: false,
+    };
   }
 }

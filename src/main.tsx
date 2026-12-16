@@ -5,6 +5,7 @@ import { installAppMenu } from "./app/appMenu";
 import { getDb, RoutineProvider } from "./app/RoutineProvider";
 import { applyTheme } from "./app/theme";
 import { emitMenuCommand } from "./app/useMenuCommands";
+import { StarterProvider } from "./dles/StarterProvider";
 import { router } from "./router";
 import { StartupGate } from "./startup/StartupGate";
 import { getThemeChoice } from "./storage/gamesRepo";
@@ -35,7 +36,9 @@ createRoot(root).render(
   <StrictMode>
     <StartupGate>
       <RoutineProvider>
-        <RouterProvider router={router} />
+        <StarterProvider>
+          <RouterProvider router={router} />
+        </StarterProvider>
       </RoutineProvider>
     </StartupGate>
   </StrictMode>,

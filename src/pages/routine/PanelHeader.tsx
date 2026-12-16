@@ -42,6 +42,8 @@ type TrialProps = Common & {
   anotherRef: Ref<HTMLButtonElement>;
   onAnother(e: MouseEvent<HTMLButtonElement>): void;
   onAdd(): void;
+  /** Set while the starter pad is open: the trial folds it, Back shows it again. */
+  onBack?(): void;
 };
 
 type PadTrialProps = Common & {
@@ -171,6 +173,12 @@ export function PanelHeader(props: GameProps | TrialProps | PadTrialProps) {
             <Plus aria-hidden="true" size={16} />
             {strings.pick.add}
           </button>
+          {props.onBack && (
+            <button type="button" className="act" onClick={props.onBack}>
+              <CornerUpLeft aria-hidden="true" size={16} />
+              {strings.starter.back}
+            </button>
+          )}
         </>
       )}
     </header>

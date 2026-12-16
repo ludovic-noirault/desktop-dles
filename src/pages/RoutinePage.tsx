@@ -6,11 +6,11 @@ import { SidebarResizer } from "../app/SidebarResizer";
 import { clampSidebarWidth } from "../app/sidebarWidth";
 import { useMenuCommands } from "../app/useMenuCommands";
 import { PickCard, PickExhausted, PickUnavailable } from "../dles/PickCard";
+import { useStarterPad } from "../dles/StarterProvider";
 import { SynopsisBubble } from "../dles/SynopsisBubble";
 import { isAdded } from "../dles/starter";
 import { useDailyPick } from "../dles/useDailyPick";
 import { useRefocus } from "../dles/useRefocus";
-import { useStarter } from "../dles/useStarter";
 import { dayOutcome, stepIndex } from "../routine/routine";
 import { useOnline } from "../startup/useOnline";
 import { strings } from "../strings";
@@ -19,6 +19,7 @@ import { DayHead } from "./routine/DayHead";
 import { DonePage } from "./routine/DonePage";
 import { GameList } from "./routine/GameList";
 import { PanelHeader } from "./routine/PanelHeader";
+import { StarterPad } from "./routine/StarterPad";
 import { useBubble } from "./routine/useBubble";
 import { type TrialTarget, useGamePanel } from "./routine/useGamePanel";
 import { useTear } from "./routine/useTear";
@@ -56,18 +57,28 @@ export function RoutinePage() {
     another,
     retry,
   } = useDailyPick();
-  const starter = useStarter(games, pick?.url ?? null);
+  const starter = useStarterPad();
+  const { setPickUrl } = starter;
+  // The pad lives above the router: it learns the day's pick from here.
+  useEffect(() => setPickUrl(pick?.url ?? null), [setPickUrl, pick?.url]);
   // One trial at a time, for the pick or for a pad page. A pick trial ends with
-  // its pick (added, replaced, day change); a pad trial does not depend on it.
+  // its pick (added, replaced, day change); a pad trial with its page.
   const [trialState, setTrial] = useState<TrialTarget | null>(null);
+  const padPages = starter.state.status === "ready" ? starter.state.pages : [];
+  const padIndex =
+    trialState?.source === "pad"
+      ? padPages.findIndex((p) => p.url === trialState.url)
+      : -1;
   // A pick trial follows the live pick ("Another one" opens the new one) and
-  // ends when there is none.
+  // ends when there is none. A pad trial ends when the pad no longer holds it.
   const trial: TrialTarget | null =
     trialState?.source === "pick"
       ? pick
         ? { source: "pick", name: pick.name, url: pick.url }
         : null
-      : trialState;
+      : padIndex >= 0
+        ? trialState
+        : null;
   useEffect(() => {
     if (trialState && trial === null) setTrial(null);
   }, [trialState, trial]);
@@ -75,13 +86,21 @@ export function RoutinePage() {
     if (pick) setTrial({ source: "pick", name: pick.name, url: pick.url });
   };
   const tryPad = (index: number) => {
-    if (starter.state.status !== "ready") return;
-    const page = starter.state.pages[index];
+    const page = padPages[index];
     if (page) setTrial({ source: "pad", name: page.name, url: page.url });
   };
-  // `tryPad(index)` opens page `index` of the pad in the trial webview; the pad
-  // calls it through `attempt.pad`.
-  const attempt = { pick: tryPick, pad: tryPad };
+  // Leaving a trial for the pad gives the focus back to the pad's Try.
+  const padRef = useRef<HTMLElement>(null);
+  const focusPadNext = useRef(false);
+  const backToPad = () => {
+    focusPadNext.current = true;
+    setTrial(null);
+  };
+  useEffect(() => {
+    if (trial || !focusPadNext.current) return;
+    focusPadNext.current = false;
+    padRef.current?.querySelector<HTMLElement>("[data-pad-try]")?.focus();
+  }, [trial]);
   const { showTrial, hasPanel, panelRef, reloadCurrent, addPick } =
     useGamePanel({
       game,
@@ -219,13 +238,8 @@ export function RoutinePage() {
       </div>
     );
 
-  // The tried page of the pad, if the pad still holds it.
-  const padPages = starter.state.status === "ready" ? starter.state.pages : [];
-  const padIndex =
-    trial?.source === "pad"
-      ? padPages.findIndex((p) => p.url === trial.url)
-      : -1;
-  const padPage = padIndex >= 0 ? padPages[padIndex] : undefined;
+  // The tried page of the pad.
+  const padPage = trial?.source === "pad" ? padPages[padIndex] : undefined;
   const padLoved = padPage?.loved ?? null;
   const padAdded = padPage ? isAdded(padPage, games) : false;
 
@@ -283,7 +297,7 @@ export function RoutinePage() {
                   ? BUBBLE_ID
                   : undefined
               }
-              onTry={attempt.pick}
+              onTry={tryPick}
               onAdd={addPick}
               onAnother={() => another().catch(console.error)}
               onFocusIn={() =>
@@ -319,60 +333,94 @@ export function RoutinePage() {
         }}
       />
       <main>
-        {trial?.source === "pad" ? (
-          <PanelHeader
-            kind="pad-trial"
-            name={trial.name}
-            url={trial.url}
-            loved={padLoved}
-            added={padAdded}
+        {starter.open && !trial ? (
+          <StarterPad
+            ref={padRef}
+            state={starter.state}
+            routine={games}
             busy={starter.busy}
-            onReload={() => reloadCurrent(true)}
-            onAdd={() => {
-              if (padIndex < 0) return;
-              starter.add(padIndex);
-              setTrial(null);
-            }}
-            onBack={() => setTrial(null)}
+            swappable={starter.swappable}
+            torn={starter.torn}
+            onAdd={(i) => starter.add(i).catch(console.error)}
+            onUndo={(i) => starter.undo(i).catch(console.error)}
+            onNext={starter.next}
+            onGoto={starter.goto}
+            onAnother={starter.another}
+            onTry={tryPad}
+            onStart={() => starter.finish().catch(console.error)}
+            onSkip={() => starter.finish().catch(console.error)}
+            onTorn={starter.endTear}
           />
-        ) : trial && pick ? (
-          <PanelHeader
-            kind="trial"
-            name={pick.name}
-            url={pick.url}
-            busy={pickBusy}
-            anotherRef={headerAnother.ref}
-            onReload={() => reloadCurrent(true)}
-            onAnother={(e) => {
-              headerAnother.mark(e);
-              another().catch(console.error);
-            }}
-            onAdd={addPick}
-          />
-        ) : game ? (
-          <PanelHeader
-            kind="game"
-            name={game.name}
-            url={game.url}
-            position={strings.routine.position(state.current + 1, total)}
-            status={currentStatus}
-            busy={busy}
-            onReload={() => reloadCurrent(true)}
-            onIgnore={(e) => {
-              // A double click would answer the next game too.
-              if (e.detail > 1) return;
-              answer("ignored").catch(console.error);
-            }}
-            onFinish={(e) => {
-              if (e.detail > 1) return;
-              answer("finished").catch(console.error);
-            }}
-          />
-        ) : null}
-        {hasPanel ? (
-          <div className="panel" ref={panelRef} />
         ) : (
-          <p className="welcome">{strings.routine.welcome}</p>
+          <>
+            {trial?.source === "pad" ? (
+              <PanelHeader
+                kind="pad-trial"
+                name={trial.name}
+                url={trial.url}
+                loved={padLoved}
+                added={padAdded}
+                busy={starter.busy}
+                onReload={() => reloadCurrent(true)}
+                onAdd={() => {
+                  // Back on the pad's page, which tears off once added.
+                  starter.add(padIndex).catch(console.error);
+                  backToPad();
+                }}
+                onBack={backToPad}
+              />
+            ) : trial && pick ? (
+              <PanelHeader
+                kind="trial"
+                name={pick.name}
+                url={pick.url}
+                busy={pickBusy}
+                anotherRef={headerAnother.ref}
+                onReload={() => reloadCurrent(true)}
+                onAnother={(e) => {
+                  headerAnother.mark(e);
+                  another().catch(console.error);
+                }}
+                onAdd={addPick}
+                onBack={starter.open ? backToPad : undefined}
+              />
+            ) : game ? (
+              <PanelHeader
+                kind="game"
+                name={game.name}
+                url={game.url}
+                position={strings.routine.position(state.current + 1, total)}
+                status={currentStatus}
+                busy={busy}
+                onReload={() => reloadCurrent(true)}
+                onIgnore={(e) => {
+                  // A double click would answer the next game too.
+                  if (e.detail > 1) return;
+                  answer("ignored").catch(console.error);
+                }}
+                onFinish={(e) => {
+                  if (e.detail > 1) return;
+                  answer("finished").catch(console.error);
+                }}
+              />
+            ) : null}
+            {hasPanel ? (
+              <div className="panel" ref={panelRef} />
+            ) : (
+              <div className="welcome">
+                <p>{strings.routine.welcome}</p>
+                {total === 0 && (
+                  <button
+                    type="button"
+                    className="welcome-reopen"
+                    onClick={starter.reopen}
+                  >
+                    {strings.starter.reopen}
+                  </button>
+                )}
+              </div>
+            )}
+          </>
         )}
       </main>
     </div>

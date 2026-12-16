@@ -6,6 +6,7 @@ import { STARTER_FALLBACK } from "./starterFallback";
 import {
   canAdd,
   gameToUndo,
+  loadPad,
   loadSource,
   type PadState,
   padReducer,
@@ -42,7 +43,10 @@ const lovedList: LovedGame[] = Array.from({ length: 30 }, (_, i) => ({
   loved: 100 - i,
 }));
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe("loadSource", () => {
   it("uses dles.gg when it answers in time", async () => {
@@ -67,6 +71,42 @@ describe("loadSource", () => {
     const out = await slow;
     expect(out).toEqual({ source: STARTER_FALLBACK, fromDles: false });
     await vi.advanceTimersByTimeAsync(1000);
+  });
+});
+
+describe("loadPad", () => {
+  const none = () => new Set<string>();
+
+  it("draws five pages from dles.gg when it answers", async () => {
+    const out = await loadPad(async () => lovedList, none);
+    expect(out.fromDles).toBe(true);
+    expect(out.pages).toHaveLength(5);
+  });
+
+  it("draws from the shipped list when the loved list rejects", async () => {
+    const out = await loadPad(() => Promise.reject(new Error("down")), none);
+    expect(out.fromDles).toBe(false);
+    expect(out.source).toBe(STARTER_FALLBACK);
+    expect(out.pages).toHaveLength(5);
+  });
+
+  it("draws from the shipped list when the draw from dles.gg throws", async () => {
+    // An entry the parser should never let through: the draw throws on it.
+    const broken = [{ ...lovedList[0], url: undefined as unknown as string }];
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const out = await loadPad(async () => broken, none);
+    expect(out.fromDles).toBe(false);
+    expect(out.source).toBe(STARTER_FALLBACK);
+    expect(out.pages).toHaveLength(5);
+  });
+
+  it("reads the exclusions at draw time", async () => {
+    const wordle = "nytimes.com/games/wordle";
+    const out = await loadPad(
+      () => Promise.reject(new Error("down")),
+      () => new Set([wordle]),
+    );
+    expect(out.pages.map((p) => gameUrlKey(p.url))).not.toContain(wordle);
   });
 });
 
@@ -100,6 +140,14 @@ describe("padReducer", () => {
     expect(state).toMatchObject({ current: 1 });
     state = padReducer(state, { type: "goto", index: 3 });
     expect(state).toMatchObject({ current: 3 });
+  });
+
+  it("goto stays between the first page and the last one", () => {
+    let state: PadState = ready(3, 1);
+    state = padReducer(state, { type: "goto", index: 9 });
+    expect(state).toMatchObject({ current: 3 });
+    state = padReducer(state, { type: "goto", index: -2 });
+    expect(state).toMatchObject({ current: 0 });
   });
 
   it("swapped replaces one page and adds its key to shown", () => {

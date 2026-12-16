@@ -1,14 +1,21 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { getDb, useRoutine } from "../app/RoutineProvider";
 import type { Game } from "../routine/types";
 import { addGame, removeGame } from "../storage/gamesRepo";
 import { getStarter, setStarterDone } from "../storage/starterRepo";
 import { gameUrlKey } from "./catalog";
-import { drawPad, type StarterSource, swapGame } from "./starter";
+import { type StarterGame, type StarterSource, swapGame } from "./starter";
 import {
   canAdd,
   gameToUndo,
-  loadSource,
+  loadPad,
   type PadAction,
   type PadState,
   padReducer,
@@ -30,7 +37,15 @@ function keysOf(routine: Game[], pickUrl: string | null): Set<string> {
   return keys;
 }
 
-export function useStarter(routine: Game[], pickUrl: string | null) {
+/** A page torn off by "Add": the pad draws it lifting off over the next one. */
+export type TornPage = { index: number; page: StarterGame };
+
+/**
+ * The starter pad of this app session. It lives above the router, so a visit
+ * to Settings keeps the pad on its page. The routine page reports the day's
+ * pick through `setPickUrl`; a draw excludes the pick known at that time.
+ */
+export function useStarter(routine: Game[]) {
   const { state: routineState, refresh } = useRoutine();
   const day = routineState.day;
   const [open, setOpen] = useState(false);
@@ -41,7 +56,11 @@ export function useStarter(routine: Game[], pickUrl: string | null) {
   // Set synchronously before any await so two clicks in one frame run once.
   const busyRef = useRef(false);
   // "Another one" draws from the source the pad was drawn from.
-  const sourceRef = useRef<StarterSource | null>(null);
+  const [source, setSource] = useState<StarterSource | null>(null);
+  const sourceRef = useRef(source);
+  sourceRef.current = source;
+  const [pickUrl, setPickUrl] = useState<string | null>(null);
+  const [torn, setTorn] = useState<TornPage | null>(null);
   const routineRef = useRef(routine);
   routineRef.current = routine;
   const pickRef = useRef(pickUrl);
@@ -68,19 +87,18 @@ export function useStarter(routine: Game[], pickUrl: string | null) {
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    (async () => {
-      const api = await dailyPick();
-      const { source, fromDles } = await loadSource(() =>
-        api.lovedGames(dayRef.current),
-      );
-      if (cancelled) return;
-      sourceRef.current = source;
-      const pages = drawPad(
-        source,
-        keysOf(routineRef.current, pickRef.current),
-      );
-      dispatch({ type: "loaded", pages, fromDles });
-    })().catch(console.error);
+    // A dles.gg or draw failure falls back to the shipped list inside
+    // `loadPad`, so the pad never stays on its loading page.
+    loadPad(
+      () => dailyPick().then((api) => api.lovedGames(dayRef.current)),
+      () => keysOf(routineRef.current, pickRef.current),
+    )
+      .then(({ source, pages, fromDles }) => {
+        if (cancelled) return;
+        setSource(source);
+        dispatch({ type: "loaded", pages, fromDles });
+      })
+      .catch(console.error);
     return () => {
       cancelled = true;
     };
@@ -117,7 +135,12 @@ export function useStarter(routine: Game[], pickUrl: string | null) {
       const ran = await write((db, today) =>
         addGame(db, page.name, page.url, today).then(() => undefined),
       );
-      if (ran) dispatch({ type: "next" });
+      // From the page that was added, not the current one: an add from a
+      // trial lands on the page after the tried one.
+      if (ran) {
+        setTorn({ index, page });
+        dispatch({ type: "goto", index: index + 1 });
+      }
     },
     [write],
   );
@@ -152,6 +175,19 @@ export function useStarter(routine: Game[], pickUrl: string | null) {
     [],
   );
 
+  const endTear = useCallback(() => setTorn(null), []);
+
+  // Whether "Another one" has a game left for each page, with the exclusions
+  // `another` applies.
+  const swappable = useMemo(() => {
+    if (state.status !== "ready" || !source) return [];
+    const exclude = keysOf(routine, pickUrl);
+    for (const key of state.shown) exclude.add(key);
+    return state.pages.map(
+      (page) => swapGame(source, page.family, exclude) !== null,
+    );
+  }, [state, source, routine, pickUrl]);
+
   const finish = useCallback(async () => {
     await setStarterDone(await getDb());
     setOpen(false);
@@ -159,9 +195,28 @@ export function useStarter(routine: Game[], pickUrl: string | null) {
 
   const reopen = useCallback(() => {
     dispatch({ type: "reset" });
+    setSource(null);
+    setTorn(null);
     setSession((n) => n + 1);
     setOpen(true);
   }, []);
 
-  return { open, state, busy, add, undo, next, goto, another, finish, reopen };
+  return {
+    open,
+    state,
+    busy,
+    swappable,
+    torn,
+    add,
+    undo,
+    next,
+    goto,
+    another,
+    endTear,
+    finish,
+    reopen,
+    setPickUrl,
+  };
 }
+
+export type Starter = ReturnType<typeof useStarter>;

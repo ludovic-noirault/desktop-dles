@@ -673,17 +673,296 @@ button.primary {
 .welcome {
   flex: 1;
   min-height: 0;
-  margin: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
   padding: 2rem;
   background: var(--paper);
   color: var(--ink);
+  text-align: center;
+}
+.welcome p {
+  margin: 0;
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 600;
-  text-align: center;
   text-wrap: balance;
+}
+.welcome-reopen {
+  padding: 8px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* The starter pad: a tear-off pad of five games on the desk of the game panel.
+   Ink only; red stays on the weekday, the ticks and Finished. */
+.pad {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 26px 18px;
+  background: var(--desk);
+  color: var(--ink);
+}
+.pad-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.pad-top h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.pad-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.pad-skip {
+  padding: 4px 6px;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pad-start {
+  border-color: var(--plate);
+  background: var(--plate);
+  color: var(--plate-ink);
+}
+.pad-body {
+  flex: 1;
+  min-height: 0;
+  width: min(480px, 100%);
+  margin: 22px auto 0;
+  display: flex;
+  flex-direction: column;
+}
+/* One stub per page above the pad: ink for the current page, torn down to a
+   sliver once its game is added, paper otherwise. */
+.pad-stubs {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  height: 16px;
+  margin: 0 18px 0 6px;
+}
+.pad-stub {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.pad-mark {
+  flex: 1;
+  height: 12px;
+  background: var(--stub);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 60%,
+    85% 100%,
+    70% 50%,
+    50% 100%,
+    30% 50%,
+    15% 100%,
+    0 60%
+  );
+}
+.pad-stub[aria-current="step"] .pad-mark {
+  background: var(--ink);
+}
+.pad-stub.torn .pad-mark {
+  height: 4px;
+  clip-path: polygon(0 0, 100% 0, 100% 40%, 75% 100%, 45% 30%, 20% 100%, 0 50%);
+}
+/* The sheets stack down-right; a torn sheet lifts behind the stubs, so the
+   stack clips its top edge only. */
+.pad-stack {
+  flex: 1;
+  min-height: 0;
+  max-height: 560px;
+  position: relative;
+  margin: 0 12px 12px 0;
+  clip-path: inset(0 -40px -40px -40px);
+}
+.pad-under,
+.pad-sheet {
+  position: absolute;
+  inset: 0;
+  border-radius: 0 0 3px 3px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.pad-under.u1 {
+  transform: translate(6px, 6px);
+}
+.pad-under.u2 {
+  transform: translate(12px, 12px);
+}
+.pad-sheet {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px;
+  overflow-y: auto;
+}
+.pad-face {
+  flex: none;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  transform-origin: 50% 0;
+}
+.pad-face p {
+  margin: 0;
+}
+.pad-family,
+.pad-categories {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pad-family {
+  font-weight: 800;
+}
+.pad-categories {
+  margin-top: 6px;
+  font-weight: 600;
+}
+/* The game's name where the day number sits, in its own casing, shrinking
+   with its length to stay on one line. */
+.pad-name {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(40px, calc(190cqi / var(--len)), 120px);
+  /* Room for descenders: a name has letters, the day number only digits. */
+  line-height: 1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.pad-perf {
+  margin: 14px -24px 10px;
+  border-top: 2px dotted var(--rule);
+}
+.pad-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.pad-face .pad-loved {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.pad-loved b {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+}
+.pad-actions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+.pad-added {
+  padding: 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.pad-loading {
+  justify-content: center;
+  align-items: center;
+}
+.pad-loading p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.pad-last .pad-face {
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+}
+.pad-last .pad-total {
+  font-size: 150px;
+  font-variant-numeric: tabular-nums;
+}
+.pad-last .pad-actions {
+  justify-content: center;
+}
+.pad-foot {
+  flex: none;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+  margin-top: 6px;
+}
+.pad-count {
+  font-size: 14px;
+}
+.pad-count b {
+  margin-right: 3px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 24px;
+}
+/* "Add": the page lifts off with the end-of-day tear, over the next one. As
+   tall as its content, like the sidebar's torn sheet, so no blank paper hides
+   the next page. */
+.pad-sheet.pad-tear {
+  bottom: auto;
+  max-height: 100%;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: 0 0;
+  animation: tear-off 560ms ease-out forwards;
+}
+/* "Another one": the new game drops in like the pick's next page. */
+.pad-face.turn {
+  animation: pick-turn 240ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pad-sheet.pad-tear {
+    display: none;
+  }
+  .pad-face.turn {
+    animation: none;
+  }
 }
 .synopsis-bubble {
   position: absolute;
