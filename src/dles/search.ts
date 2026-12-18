@@ -1,5 +1,10 @@
 import type { Game } from "../routine/types";
-import { type CatalogGame, gameUrlKey, type LovedGame } from "./catalog";
+import {
+  type CatalogGame,
+  gameUrlKey,
+  type LovedGame,
+  routineKeys,
+} from "./catalog";
 import { STARTER_FALLBACK } from "./starterFallback";
 
 export const SEARCH_LIMIT = 8;
@@ -72,7 +77,7 @@ export function searchGames(
 ): Suggestion[] {
   const q = fold(query.trim());
   if (q === "") return [];
-  const inRoutine = new Set(routine.flatMap((g) => gameUrlKey(g.url) ?? []));
+  const inRoutine = routineKeys(routine);
   const ranked: { suggestion: Suggestion; rank: number }[] = [];
   for (const game of source) {
     const key = gameUrlKey(game.url);

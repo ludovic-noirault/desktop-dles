@@ -60,7 +60,7 @@ export function GameSearch({ games, busy, onAdd, onAddByUrl }: Props) {
     [query, source, games],
   );
   const showList = !blank && open;
-  const listbox = showList && source !== null && suggestions.length > 0;
+  const hasOptions = showList && source !== null && suggestions.length > 0;
   const optionId = (s: Suggestion) => `${id}-${s.key}`;
 
   const choose = async (s: Suggestion) => {
@@ -79,7 +79,7 @@ export function GameSearch({ games, busy, onAdd, onAddByUrl }: Props) {
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      if (!listbox) {
+      if (!hasOptions) {
         setOpen(true);
         return;
       }
@@ -92,7 +92,7 @@ export function GameSearch({ games, busy, onAdd, onAddByUrl }: Props) {
       );
     } else if (e.key === "Enter") {
       e.preventDefault();
-      const picked = listbox ? suggestions[active] : undefined;
+      const picked = hasOptions ? suggestions[active] : undefined;
       if (picked) choose(picked);
     } else if (e.key === "Escape") {
       if (showList) setOpen(false);
@@ -111,10 +111,10 @@ export function GameSearch({ games, busy, onAdd, onAddByUrl }: Props) {
           type="text"
           className="search-field"
           role="combobox"
-          aria-expanded={listbox}
-          aria-controls={listbox ? listId : undefined}
+          aria-expanded={hasOptions}
+          aria-controls={hasOptions ? listId : undefined}
           aria-activedescendant={
-            listbox && suggestions[active]
+            hasOptions && suggestions[active]
               ? optionId(suggestions[active])
               : undefined
           }
@@ -131,7 +131,7 @@ export function GameSearch({ games, busy, onAdd, onAddByUrl }: Props) {
           aria-label={text.label}
         />
       </div>
-      {listbox && (
+      {hasOptions && (
         // Options are never focused: the input keeps the focus and points at
         // the active one with aria-activedescendant, so keys are handled there.
         <div id={listId} role="listbox" aria-label={text.label}>
@@ -175,7 +175,7 @@ export function GameSearch({ games, busy, onAdd, onAddByUrl }: Props) {
             {text.noMatch(query.trim())}{" "}
             <button
               type="button"
-              className="search-action"
+              className="ink-action"
               onClick={() => onAddByUrl(query.trim())}
             >
               {text.noMatchAction}

@@ -41,6 +41,8 @@ import { ThemeSetting } from "./settings/ThemeSetting";
 
 // How long the undo line stays after a removal.
 const UNDO_MS = 10_000;
+// Long enough for a screen reader to notice the emptied live region.
+const ANNOUNCE_GAP_MS = 100;
 
 export function SettingsPage() {
   const { games, shuffle, refresh } = useRoutine();
@@ -233,6 +235,29 @@ export function SettingsPage() {
     });
   };
 
+  // The one add path, shared by the search and the URL form.
+  const addAndAnnounce = async (gameName: string, gameUrl: string) => {
+    const ok = await write(async (db) => {
+      await addGame(db, gameName, gameUrl, dayKey(new Date()));
+    });
+    if (ok) announce(strings.settings.search.added(gameName.trim()));
+    return ok;
+  };
+
+  // A live region reads a change of text only: emptied first, the same
+  // message twice in a row is read twice.
+  const announce = (message: string) => {
+    setAnnouncement("");
+    window.setTimeout(() => setAnnouncement(message), ANNOUNCE_GAP_MS);
+  };
+
+  const openUrlForm = (typed: string) => {
+    setName(typed);
+    // The focus effect only fires on opening: an open form needs a direct focus.
+    if (advanced) addNameInput.current?.focus();
+    else setAdvanced(true);
+  };
+
   const onAdd = (e: FormEvent) => {
     e.preventDefault();
     if (!checkUrl(url, setError)) return;
@@ -244,15 +269,6 @@ export function SettingsPage() {
         advancedToggle.current?.focus();
       }
     });
-  };
-
-  // The one add path, shared by the search and the URL form.
-  const addAndAnnounce = async (gameName: string, gameUrl: string) => {
-    const ok = await write(async (db) => {
-      await addGame(db, gameName, gameUrl, dayKey(new Date()));
-    });
-    if (ok) setAnnouncement(strings.settings.search.added(gameName.trim()));
-    return ok;
   };
 
   return (
@@ -394,17 +410,12 @@ export function SettingsPage() {
               games={games}
               busy={busy}
               onAdd={addAndAnnounce}
-              onAddByUrl={(typed) => {
-                setName(typed);
-                // The focus effect only fires on opening: an open form needs a direct focus.
-                if (advanced) addNameInput.current?.focus();
-                else setAdvanced(true);
-              }}
+              onAddByUrl={openUrlForm}
             />
             <button
               type="button"
               ref={advancedToggle}
-              className="add-by-url"
+              className="ink-action add-by-url"
               aria-expanded={advanced}
               onClick={() => setAdvanced(!advanced)}
             >

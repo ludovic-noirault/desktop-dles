@@ -578,7 +578,8 @@ button.primary {
   gap: 6px;
   margin-top: 8px;
 }
-.pick-card .pick-actions button {
+.pick-card .pick-actions button,
+.ink-action {
   padding: 6px 9px;
   border: 1.5px solid var(--ink);
   border-radius: 4px;
@@ -1706,16 +1707,6 @@ button[aria-pressed="true"]:not(.primary) {
 .settings .game-search .search-status {
   margin: 0.4rem 0 0;
   color: var(--muted);
-}
-/* Small ink-outline actions, like the pick's. */
-.settings .add-by-url,
-.settings .search-action {
-  padding: 6px 9px;
-  border: 1.5px solid var(--ink);
-  border-radius: 4px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
 }
 .settings .add-by-url {
   margin: 4px 0 1.25rem;
