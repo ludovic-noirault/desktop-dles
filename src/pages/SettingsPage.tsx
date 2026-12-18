@@ -398,7 +398,9 @@ export function SettingsPage() {
               onAdd={onSearchAdd}
               onAddByUrl={(typed) => {
                 setName(typed);
-                setAdvanced(true);
+                // The focus effect only fires on opening: an open form needs a direct focus.
+                if (advanced) addNameInput.current?.focus();
+                else setAdvanced(true);
               }}
             />
             <button

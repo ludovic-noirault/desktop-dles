@@ -58,8 +58,8 @@ discovery: the pick of the day is part of the core, not a bonus.
   suggested games (three well known, two off the beaten path) from dles.gg
   with Try, Add, Another one and Next; offline it falls back to a shipped list. "Show starter picks" reopens
   it on an empty routine.
-- Settings page: add a game by searching dles.gg by name ("Add by URL" keeps the manual form), edit, remove and reorder games (drag handle), shuffle order on launch, import and
-  export of game lists, updates.
+- Settings page: add a game by searching dles.gg by name ("Add by URL" keeps the manual form), edit, remove
+  and reorder games (drag handle), shuffle order on launch, import and export of game lists, updates.
 - Startup splash, offline page with retry, in-app updater.
 - The game page is a native child webview drawn over the app. No app UI may overlap the game panel.
 - The app never runs its own code in a game page. Keyboard input reaches the app only while focus is in the

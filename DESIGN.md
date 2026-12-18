@@ -208,7 +208,7 @@ A 54 px binding row with the app name and year in tracked condensed caps, over a
 Paper panels with the paper lift, a heavy condensed title, hairline-separated rows. A disabled control keeps a dashed `--disabled-border` frame and muted ink.
 
 ### Game search
-A full-width ink-outline field in Settings, with its suggestions in the flow under it, no overlay or shadow. Options are hairline-separated rows with the name left and the muted category right. The active option takes a 2 px ink outline; a game already in the routine is muted, reads "Already in your list" and cannot be chosen.
+A full-width field in Settings with the shared input frame (1 px `--rule`, ink only on `:focus-visible`), with its suggestions in the flow under it, no overlay or shadow. Options are hairline-separated rows with the name left and the muted category right. The active option takes a 2 px ink outline; a game already in the routine is muted, reads "Already in your list" and cannot be chosen.
 
 ### Focus and selection
 `:focus-visible` is a 2 px ink outline with 3 px offset; selection is ink on paper; scrollbars are thin and take the rule colour.

@@ -43,7 +43,10 @@ export function GameSearch({ games, busy, onAdd, onAddByUrl }: Props) {
     dailyPick()
       .then((api) => api.searchSource(day))
       .then((loaded) => {
-        if (!cancelled) setSource(loaded);
+        if (cancelled) return;
+        setSource(loaded);
+        // The old indexes point into a list that no longer exists.
+        setActive(-1);
       });
     return () => {
       cancelled = true;
@@ -88,7 +91,8 @@ export function GameSearch({ games, busy, onAdd, onAddByUrl }: Props) {
       );
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (listbox && active >= 0) choose(suggestions[active]);
+      const picked = listbox ? suggestions[active] : undefined;
+      if (picked) choose(picked);
     } else if (e.key === "Escape") {
       if (showList) setOpen(false);
       else setQuery("");
@@ -105,7 +109,9 @@ export function GameSearch({ games, busy, onAdd, onAddByUrl }: Props) {
         aria-expanded={listbox}
         aria-controls={listbox ? listId : undefined}
         aria-activedescendant={
-          listbox && active >= 0 ? optionId(suggestions[active]) : undefined
+          listbox && suggestions[active]
+            ? optionId(suggestions[active])
+            : undefined
         }
         aria-autocomplete="list"
         autoComplete="off"
@@ -153,20 +159,19 @@ export function GameSearch({ games, busy, onAdd, onAddByUrl }: Props) {
           ))}
         </div>
       )}
-      {showList && source === null && (
-        <p className="search-status">{text.loading}</p>
-      )}
-      {showList && source !== null && suggestions.length === 0 && (
-        <p className="search-status">
-          {text.noMatch(query.trim())}{" "}
-          <button type="button" onClick={() => onAddByUrl(query.trim())}>
-            {text.noMatchAction}
-          </button>
-        </p>
-      )}
-      {!blank && source?.limited && (
-        <p className="search-status">{text.limited}</p>
-      )}
+      {/* Always mounted: a live region must exist before its text changes to be announced. */}
+      <div role="status" className="search-status">
+        {showList && source === null && <div>{text.loading}</div>}
+        {showList && source !== null && suggestions.length === 0 && (
+          <div>
+            {text.noMatch(query.trim())}{" "}
+            <button type="button" onClick={() => onAddByUrl(query.trim())}>
+              {text.noMatchAction}
+            </button>
+          </div>
+        )}
+        {!blank && source?.limited && <div>{text.limited}</div>}
+      </div>
     </div>
   );
 }

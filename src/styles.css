@@ -1627,7 +1627,8 @@ button[aria-pressed="true"]:not(.primary) {
   color: var(--muted);
   cursor: default;
 }
-.settings .game-search .option.active {
+.settings .game-search .option.active,
+.settings .game-search .option:not(.muted):hover {
   outline: 2px solid var(--ink);
   outline-offset: -2px;
 }
