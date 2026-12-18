@@ -129,15 +129,18 @@
 
 - [x] **Step 1: Update the four docs**, one or two lines each.
 - [x] **Step 2: Run every gate**: `pnpm test && pnpm lint && pnpm build` and `(cd src-tauri && cargo test && cargo clippy -- -D warnings)`. Expected: all PASS.
-- [ ] **Step 3: Ludo runs the macOS checklist** with `pnpm tauri dev`. Each item ticked here by him:
-  - [ ] Type "wor": suggestions appear, Wordle first if it ranks first, with categories.
-  - [ ] ArrowDown then Enter adds the game: its row appears at the end of the list, the field empties and keeps the focus.
-  - [ ] Click on a suggestion adds it. A fast double click or double Enter adds it once.
-  - [ ] A game already in the list shows muted, "Already in your list", and neither click nor Enter adds it; arrows skip it.
-  - [ ] Escape closes the list, a second Escape clears the field.
-  - [ ] A query with no match shows the line and "Add it by URL", which opens the URL form with the name filled in.
-  - [ ] "Add by URL": an `http://` address shows the error; an `https://` one adds the game and the form closes.
-  - [ ] Wi-Fi off, app relaunched past the offline page: Settings shows the limited line and finds a shipped game.
-  - [ ] VoiceOver reads the field as a combobox, the options with their position, and "<name> added" after an add.
-  - [ ] Dark mode reads well; focus rings are ink.
-- [ ] **Step 4: Commit** `docs: record the search to add check`, then `/reviewee` and `open-pr`.
+- [x] **Step 3: Ludo runs the macOS checklist** with `pnpm tauri dev`. Each item ticked here by him:
+  - [x] Type "wor": suggestions appear, Wordle first if it ranks first, with categories.
+  - [x] ArrowDown then Enter adds the game: its row appears at the end of the list, the field empties and keeps the focus.
+  - [x] Click on a suggestion adds it. A fast double click or double Enter adds it once.
+  - [x] A game already in the list shows muted, "Already in your list", and neither click nor Enter adds it; arrows skip it.
+  - [x] Escape closes the list, a second Escape clears the field.
+  - [x] A query with no match shows the line and "Add it by URL", which opens the URL form with the name filled in.
+  - [x] "Add by URL": an `http://` address shows the error; an `https://` one adds the game and the form closes.
+  - [x] Wi-Fi off, app relaunched past the offline page: Settings shows the limited line and finds a shipped game.
+  - [x] VoiceOver reads the field as a combobox, the options with their position, and "<name> added" after an add.
+  - [x] Dark mode reads well; focus rings are ink.
+  - Reported by Ludo on macOS, 2026-12-18: "c'est validé niveau fonctionnel", then the design pass
+    (direction B, the printed index, chosen from `~/.claude/cache/rendus/desktop-dles/search-to-add/design.html`,
+    local only) "c'est validé". The items were not reported one by one.
+- [x] **Step 4: Commit** `docs: record the search to add check`, then `/reviewee` and `open-pr`.
