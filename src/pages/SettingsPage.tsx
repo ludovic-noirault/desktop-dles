@@ -36,6 +36,7 @@ import {
 } from "../storage/gamesRepo";
 import { strings } from "../strings";
 import { UpdateSection } from "../update/UpdateSection";
+import { GameSearch } from "./settings/GameSearch";
 import { ThemeSetting } from "./settings/ThemeSetting";
 
 // How long the undo line stays after a removal.
@@ -46,6 +47,11 @@ export function SettingsPage() {
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
   const [error, setError] = useState(false);
+  // The URL form stays behind a button: search is the usual way to add a game.
+  const [advanced, setAdvanced] = useState(false);
+  const advancedToggle = useRef<HTMLButtonElement>(null);
+  const addNameInput = useRef<HTMLInputElement>(null);
+  const [announcement, setAnnouncement] = useState("");
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editName, setEditName] = useState("");
@@ -106,6 +112,10 @@ export function SettingsPage() {
     const timer = window.setTimeout(() => setUndo(null), UNDO_MS);
     return () => window.clearTimeout(timer);
   }, [undo]);
+
+  useEffect(() => {
+    if (advanced) addNameInput.current?.focus();
+  }, [advanced]);
 
   useEffect(() => {
     if (editingId !== null) editNameInput.current?.focus();
@@ -230,10 +240,21 @@ export function SettingsPage() {
       await addGame(db, name, url, dayKey(new Date()));
     }).then((ok) => {
       if (ok) {
+        setAnnouncement(strings.settings.search.added(name.trim()));
         setName("");
         setUrl("");
+        setAdvanced(false);
+        advancedToggle.current?.focus();
       }
     });
+  };
+
+  const onSearchAdd = async (gameName: string, gameUrl: string) => {
+    const ok = await write(async (db) => {
+      await addGame(db, gameName, gameUrl, dayKey(new Date()));
+    });
+    if (ok) setAnnouncement(strings.settings.search.added(gameName));
+    return ok;
   };
 
   return (
@@ -371,31 +392,56 @@ export function SettingsPage() {
               ))}
             </ul>
 
-            <form onSubmit={onAdd} noValidate>
-              <input
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={strings.settings.namePlaceholder}
-                aria-label={strings.settings.namePlaceholder}
-              />
-              <input
-                required
-                type="url"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder={strings.settings.urlPlaceholder}
-                aria-label={strings.settings.urlPlaceholder}
-                aria-invalid={error}
-              />
-              <IconButton
-                label={strings.settings.add}
-                icon={Plus}
-                type="submit"
-                disabled={busy || !name.trim()}
-              />
-              {error && <p role="alert">{strings.settings.invalidUrl}</p>}
-            </form>
+            <GameSearch
+              games={games}
+              busy={busy}
+              onAdd={onSearchAdd}
+              onAddByUrl={(typed) => {
+                setName(typed);
+                setAdvanced(true);
+              }}
+            />
+            <button
+              type="button"
+              ref={advancedToggle}
+              className="add-by-url"
+              aria-expanded={advanced}
+              onClick={() => setAdvanced(!advanced)}
+            >
+              {strings.settings.search.addByUrl}
+            </button>
+
+            {advanced && (
+              <form onSubmit={onAdd} noValidate>
+                <input
+                  ref={addNameInput}
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={strings.settings.namePlaceholder}
+                  aria-label={strings.settings.namePlaceholder}
+                />
+                <input
+                  required
+                  type="url"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder={strings.settings.urlPlaceholder}
+                  aria-label={strings.settings.urlPlaceholder}
+                  aria-invalid={error}
+                />
+                <IconButton
+                  label={strings.settings.add}
+                  icon={Plus}
+                  type="submit"
+                  disabled={busy || !name.trim()}
+                />
+                {error && <p role="alert">{strings.settings.invalidUrl}</p>}
+              </form>
+            )}
+            <p className="sr-only" role="status">
+              {announcement}
+            </p>
 
             <label className="shuffle">
               <input
