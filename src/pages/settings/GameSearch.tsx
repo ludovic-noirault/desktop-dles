@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import {
   type KeyboardEvent,
   useEffect,
@@ -102,29 +103,34 @@ export function GameSearch({ games, busy, onAdd, onAddByUrl }: Props) {
 
   return (
     <div className="game-search">
-      <input
-        type="text"
-        className="search-field"
-        role="combobox"
-        aria-expanded={listbox}
-        aria-controls={listbox ? listId : undefined}
-        aria-activedescendant={
-          listbox && suggestions[active]
-            ? optionId(suggestions[active])
-            : undefined
-        }
-        aria-autocomplete="list"
-        autoComplete="off"
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setActive(-1);
-          setOpen(true);
-        }}
-        onKeyDown={onKeyDown}
-        placeholder={text.label}
-        aria-label={text.label}
-      />
+      <h3 className="search-heading">{text.heading}</h3>
+      {/* The frame carries the focus ring: the input inside it draws none. */}
+      <div className="search-box">
+        <Search aria-hidden="true" size={16} strokeWidth={2.25} />
+        <input
+          type="text"
+          className="search-field"
+          role="combobox"
+          aria-expanded={listbox}
+          aria-controls={listbox ? listId : undefined}
+          aria-activedescendant={
+            listbox && suggestions[active]
+              ? optionId(suggestions[active])
+              : undefined
+          }
+          aria-autocomplete="list"
+          autoComplete="off"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActive(-1);
+            setOpen(true);
+          }}
+          onKeyDown={onKeyDown}
+          placeholder={text.label}
+          aria-label={text.label}
+        />
+      </div>
       {listbox && (
         // Options are never focused: the input keeps the focus and points at
         // the active one with aria-activedescendant, so keys are handled there.
@@ -150,6 +156,8 @@ export function GameSearch({ games, busy, onAdd, onAddByUrl }: Props) {
               onClick={() => choose(s)}
             >
               <span className="option-name">{s.name}</span>
+              {/* Dot leaders, as in a printed index. */}
+              <span className="option-dots" aria-hidden="true" />
               <span className="option-meta">
                 {s.inRoutine
                   ? strings.share.alreadyPresent
@@ -165,7 +173,11 @@ export function GameSearch({ games, busy, onAdd, onAddByUrl }: Props) {
         {showList && source !== null && suggestions.length === 0 && (
           <div>
             {text.noMatch(query.trim())}{" "}
-            <button type="button" onClick={() => onAddByUrl(query.trim())}>
+            <button
+              type="button"
+              className="search-action"
+              onClick={() => onAddByUrl(query.trim())}
+            >
               {text.noMatchAction}
             </button>
           </div>

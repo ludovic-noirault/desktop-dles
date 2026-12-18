@@ -1604,43 +1604,121 @@ button[aria-pressed="true"]:not(.primary) {
   margin: 0;
   color: var(--error);
 }
+/* Printed like the pick of the day: a condensed caps heading under a rule. */
 .settings .game-search {
   margin-bottom: 0.5rem;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+.settings .game-search .search-heading {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+/* Framed like the header actions: a 1.5 px ink outline, 40 px high. */
+.settings .game-search .search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+}
+.settings .game-search .search-box svg {
+  flex: none;
+}
+.settings .game-search .search-box:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
 }
 .settings .game-search input.search-field {
-  width: 100%;
-  box-sizing: border-box;
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  font-weight: 600;
+}
+.settings .game-search input.search-field::placeholder {
+  color: var(--muted);
+  font-weight: 400;
+}
+.settings .game-search input.search-field:focus-visible {
+  outline: none;
 }
 /* In the flow under the field, not over the list: no overlay, no shadow. */
 .settings .game-search [role="listbox"] {
-  margin: 0.25rem 0 0;
+  margin: 6px 0 0;
 }
+/* Read as an index: name, dot leaders, category in small caps. */
 .settings .game-search .option {
   display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.4rem 0.5rem;
-  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 4px;
   cursor: pointer;
+}
+.settings .game-search .option-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings .game-search .option-dots {
+  flex: 1;
+  min-width: 16px;
+  border-bottom: 2px dotted var(--rule);
+  transform: translateY(-4px);
+}
+.settings .game-search .option-meta {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 .settings .game-search .option.muted {
   color: var(--muted);
   cursor: default;
 }
-.settings .game-search .option.active,
-.settings .game-search .option:not(.muted):hover {
-  outline: 2px solid var(--ink);
-  outline-offset: -2px;
+/* The active option takes the plate that marks the current game. */
+.settings .game-search .option.active {
+  background: var(--plate);
+  color: var(--plate-ink);
 }
-.settings .game-search .option-meta {
-  color: var(--muted);
+.settings .game-search .option.active .option-meta {
+  color: var(--plate-muted);
+}
+.settings .game-search .option.active .option-dots {
+  border-color: var(--plate-muted);
+}
+.settings .game-search .option:not(.muted):not(.active):hover {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
 }
 .settings .game-search .search-status {
   margin: 0.4rem 0 0;
   color: var(--muted);
 }
+/* Small ink-outline actions, like the pick's. */
+.settings .add-by-url,
+.settings .search-action {
+  padding: 6px 9px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
 .settings .add-by-url {
-  margin-bottom: 1.25rem;
+  margin: 4px 0 1.25rem;
 }
 /* The form keeps the row's four cells: it only groups the fields for submit. */
 .settings .edit-form {

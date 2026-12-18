@@ -111,6 +111,7 @@ export const strings = {
     removed: (name: string) => `${name} removed`,
     undo: "Undo",
     search: {
+      heading: "Add a game",
       label: "Search dles.gg",
       addByUrl: "Add by URL",
       noMatch: (query: string) => `No game called "${query}" on dles.gg`,
