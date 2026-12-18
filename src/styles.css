@@ -586,6 +586,10 @@ button.primary {
   font-size: 13px;
   font-weight: 600;
 }
+/* Ink even inside a muted line, such as the search status. */
+.ink-action {
+  color: var(--ink);
+}
 /* The pick is printed on the page under a rule, like an entry of the calendar. */
 .pick-card {
   margin-top: 12px;
