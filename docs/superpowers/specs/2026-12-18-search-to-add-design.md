@@ -19,6 +19,9 @@ Who it serves: the public of `PRODUCT.md`, any dles player who installs the rele
 - Search by name over the dles.gg catalog (2026-12-18).
 - Users can still add any URL they want, through an advanced mode (2026-12-18).
 - Build: approach B, a custom combobox with the filtering in a pure module (2026-12-18).
+- Look: direction B, "the printed index", chosen from two mockups (2026-12-18): an "Add a game" heading in
+  condensed caps under a rule, a field framed in ink, suggestions read as an index with dot leaders, the
+  active one on the reversed plate. `DESIGN.md` (Game search) describes it.
 
 ## Goals
 
@@ -81,7 +84,7 @@ Who it serves: the public of `PRODUCT.md`, any dles player who installs the rele
 4. **Feedback after an add.** The new row appears at the end of the list above. A polite live region reads
    "<name> added". No toast.
 5. **Advanced mode** is not remembered: it closes after a successful add and on leaving Settings.
-6. **Strings.** "Search dles.gg" (placeholder and label), "Add by URL", "Already in your list" (reuses
+6. **Strings.** "Add a game" (heading, added with the look above), "Search dles.gg" (placeholder and label), "Add by URL", "Already in your list" (reuses
    `strings.share.alreadyPresent`), the no-match line, the offline line, the loading line, the added line.
 
 ## Left to the builder
