@@ -18,7 +18,8 @@ Mockup: https://claude.ai/artifact/7K2AruHunYxD191i4otGyi
 
 **Settings page**
 
-- Add a game with a name and an `https://` URL.
+- Add a game with a name and an `https://` URL. Later replaced by a search over dles.gg, with the URL form kept as an
+  advanced mode (see `2026-12-18-search-to-add-design.md`).
 - Edit a game's name and URL, with the same validation as adding.
 - Delete a game.
 - Reorder games with up and down buttons. This order is the routine order.

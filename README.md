@@ -27,6 +27,7 @@ feature has its own spec in `docs/superpowers/specs/`. `PRODUCT.md` says who the
 - Keyboard shortcuts work while a game page has focus: Finished `⌘↩`, Ignore `⌘⇧↩`, next and
   previous game `⌘]` and `⌘[`, Reload `⌘R`, Reload without blocking `⌘⇧R`, Settings `⌘,`, routine
   `⌘1`. On Windows, `Ctrl` replaces `⌘`.
+- Settings adds a game by searching dles.gg by name; "Add by URL" takes any `https://` address.
 - Settings offers a light theme, a dark theme, or the system's.
 - Game lists can be shared, and games load with ads and cookie banners filtered out (both below).
 
