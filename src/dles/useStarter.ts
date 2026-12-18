@@ -10,7 +10,7 @@ import { getDb, useRoutine } from "../app/RoutineProvider";
 import type { Game } from "../routine/types";
 import { addGame, removeGame } from "../storage/gamesRepo";
 import { getStarter, setStarterDone } from "../storage/starterRepo";
-import { gameUrlKey } from "./catalog";
+import { gameUrlKey, routineKeys } from "./catalog";
 import { type StarterGame, type StarterSource, swapGame } from "./starter";
 import {
   canAdd,
@@ -31,7 +31,7 @@ function reducer(state: PadState, action: HookAction): PadState {
 }
 
 function keysOf(routine: Game[], pickUrl: string | null): Set<string> {
-  const keys = new Set(routine.flatMap((g) => gameUrlKey(g.url) ?? []));
+  const keys = routineKeys(routine);
   const pickKey = pickUrl ? gameUrlKey(pickUrl) : null;
   if (pickKey) keys.add(pickKey);
   return keys;

@@ -22,6 +22,7 @@ import {
   parseLovedGames,
 } from "./catalog";
 import { drawPick, synopsisTargets } from "./pick";
+import { buildSearchSource, type SearchSource } from "./search";
 
 export type DlesDeps = {
   db: Db;
@@ -156,6 +157,15 @@ export function createDailyPick(deps: DlesDeps) {
       return homeFor(day)
         .then(parseLovedGames)
         .catch(() => null);
+    },
+
+    // Never rejects: a failed fetch gives the shipped list, flagged limited.
+    searchSource(day: string): Promise<SearchSource> {
+      return homeFor(day)
+        .then((html) =>
+          buildSearchSource(parseCatalog(html), parseLovedGames(html)),
+        )
+        .catch(() => buildSearchSource(null, null));
     },
 
     async another(day: string, routine: Game[]): Promise<StoredPick | null> {

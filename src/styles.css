@@ -578,12 +578,17 @@ button.primary {
   gap: 6px;
   margin-top: 8px;
 }
-.pick-card .pick-actions button {
+.pick-card .pick-actions button,
+.ink-action {
   padding: 6px 9px;
   border: 1.5px solid var(--ink);
   border-radius: 4px;
   font-size: 13px;
   font-weight: 600;
+}
+/* Ink even inside a muted line, such as the search status. */
+.ink-action {
+  color: var(--ink);
 }
 /* The pick is printed on the page under a rule, like an entry of the calendar. */
 .pick-card {
@@ -1603,6 +1608,112 @@ button[aria-pressed="true"]:not(.primary) {
   flex-basis: 100%;
   margin: 0;
   color: var(--error);
+}
+/* Printed like the pick of the day: a condensed caps heading under a rule. */
+.settings .game-search {
+  margin-bottom: 0.5rem;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+.settings .game-search .search-heading {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+/* Framed like the header actions: a 1.5 px ink outline, 40 px high. */
+.settings .game-search .search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+}
+.settings .game-search .search-box svg {
+  flex: none;
+}
+.settings .game-search .search-box:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.settings .game-search input.search-field {
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  font-weight: 600;
+}
+.settings .game-search input.search-field::placeholder {
+  color: var(--muted);
+  font-weight: 400;
+}
+.settings .game-search input.search-field:focus-visible {
+  outline: none;
+}
+/* In the flow under the field, not over the list: no overlay, no shadow. */
+.settings .game-search [role="listbox"] {
+  margin: 6px 0 0;
+}
+/* Read as an index: name, dot leaders, category in small caps. */
+.settings .game-search .option {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.settings .game-search .option-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings .game-search .option-dots {
+  flex: 1;
+  min-width: 16px;
+  border-bottom: 2px dotted var(--rule);
+  transform: translateY(-4px);
+}
+.settings .game-search .option-meta {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.settings .game-search .option.muted {
+  color: var(--muted);
+  cursor: default;
+}
+/* The active option takes the plate that marks the current game. */
+.settings .game-search .option.active {
+  background: var(--plate);
+  color: var(--plate-ink);
+}
+.settings .game-search .option.active .option-meta {
+  color: var(--plate-muted);
+}
+.settings .game-search .option.active .option-dots {
+  border-color: var(--plate-muted);
+}
+.settings .game-search .option:not(.muted):not(.active):hover {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
+}
+.settings .game-search .search-status {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+}
+.settings .add-by-url {
+  margin: 4px 0 1.25rem;
 }
 /* The form keeps the row's four cells: it only groups the fields for submit. */
 .settings .edit-form {

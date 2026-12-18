@@ -110,6 +110,17 @@ export const strings = {
     remove: (name: string) => `Remove ${name}`,
     removed: (name: string) => `${name} removed`,
     undo: "Undo",
+    search: {
+      heading: "Add a game",
+      label: "Search dles.gg",
+      addByUrl: "Add by URL",
+      noMatch: (query: string) => `No game called "${query}" on dles.gg`,
+      noMatchAction: "Add it by URL",
+      loading: "Loading dles.gg…",
+      limited:
+        "dles.gg is out of reach. Searching the games shipped with the app.",
+      added: (name: string) => `${name} added`,
+    },
   },
   share: {
     import: "Import…",

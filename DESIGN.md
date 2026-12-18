@@ -207,6 +207,9 @@ A 54 px binding row with the app name and year in tracked condensed caps, over a
 ### Settings and dialogs
 Paper panels with the paper lift, a heavy condensed title, hairline-separated rows. A disabled control keeps a dashed `--disabled-border` frame and muted ink.
 
+### Game search
+Printed like the pick of the day: an "ADD A GAME" heading in condensed 800 caps under a 1 px rule, then a 40 px field framed in 1.5 px ink with a search icon, its focus ring drawn on the frame. Suggestions sit in the flow under it, no overlay or shadow, and read as a printed index: the name in Barlow 600, 2 px dotted leaders, the category in condensed 600 small caps in muted ink. The active option takes the reversed plate; hover draws a 1.5 px ink outline; a game already in the routine is muted, reads "Already in your list" and cannot be chosen. "Add by URL" and "Add it by URL" are the pick's small ink-outline actions.
+
 ### Focus and selection
 `:focus-visible` is a 2 px ink outline with 3 px offset; selection is ink on paper; scrollbars are thin and take the rule colour.
 

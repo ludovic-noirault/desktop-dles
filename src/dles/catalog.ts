@@ -17,6 +17,11 @@ export function gameUrlKey(url: string): string | null {
   }
 }
 
+// The page keys of a list of games; games without a valid key are left out.
+export function routineKeys(games: readonly { url: string }[]): Set<string> {
+  return new Set(games.flatMap((game) => gameUrlKey(game.url) ?? []));
+}
+
 function flightText(html: string): string {
   const parts: string[] = [];
   for (const m of html.matchAll(

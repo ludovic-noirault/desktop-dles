@@ -1,5 +1,5 @@
 import type { Game } from "../routine/types";
-import { gameUrlKey, type LovedGame } from "./catalog";
+import { type LovedGame, routineKeys } from "./catalog";
 import { indexOfGame } from "./pick";
 import {
   drawPad,
@@ -27,10 +27,6 @@ export type PadAction =
   | { type: "next" }
   | { type: "swapped"; index: number; game: StarterGame };
 
-function keysOf(games: StarterGame[]): string[] {
-  return games.flatMap((game) => gameUrlKey(game.url) ?? []);
-}
-
 export function padReducer(state: PadState, action: PadAction): PadState {
   if (action.type === "loaded") {
     // A second load (StrictMode) never replaces pages the user already sees.
@@ -39,7 +35,7 @@ export function padReducer(state: PadState, action: PadAction): PadState {
       status: "ready",
       pages: action.pages,
       current: 0,
-      shown: new Set(keysOf(action.pages)),
+      shown: routineKeys(action.pages),
     };
   }
   if (state.status !== "ready") return state;
@@ -61,7 +57,7 @@ export function padReducer(state: PadState, action: PadAction): PadState {
       return {
         ...state,
         pages,
-        shown: new Set([...state.shown, ...keysOf([action.game])]),
+        shown: new Set([...state.shown, ...routineKeys([action.game])]),
       };
     }
     default:

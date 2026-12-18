@@ -5,6 +5,7 @@ import {
   parseCatalog,
   parseGamePage,
   parseLovedGames,
+  routineKeys,
 } from "./catalog";
 
 const fixture = (name: string) =>
@@ -34,6 +35,15 @@ test("gameUrlKey tells two paths apart", () => {
 test("gameUrlKey rejects non-https and invalid input", () => {
   expect(gameUrlKey("http://a.com")).toBeNull();
   expect(gameUrlKey("not a url")).toBeNull();
+});
+
+test("routineKeys merges URL variants of one game and skips invalid ones", () => {
+  const keys = routineKeys([
+    { url: "https://www.globle-game.com/game/" },
+    { url: "https://globle-game.com/game" },
+    { url: "not a url" },
+  ]);
+  expect([...keys]).toEqual(["globle-game.com/game"]);
 });
 
 test("parses the catalog across pushes", () => {

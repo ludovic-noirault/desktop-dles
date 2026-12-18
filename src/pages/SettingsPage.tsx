@@ -36,16 +36,24 @@ import {
 } from "../storage/gamesRepo";
 import { strings } from "../strings";
 import { UpdateSection } from "../update/UpdateSection";
+import { GameSearch } from "./settings/GameSearch";
 import { ThemeSetting } from "./settings/ThemeSetting";
 
 // How long the undo line stays after a removal.
 const UNDO_MS = 10_000;
+// Long enough for a screen reader to notice the emptied live region.
+const ANNOUNCE_GAP_MS = 100;
 
 export function SettingsPage() {
   const { games, shuffle, refresh } = useRoutine();
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
   const [error, setError] = useState(false);
+  // The URL form stays behind a button: search is the usual way to add a game.
+  const [advanced, setAdvanced] = useState(false);
+  const advancedToggle = useRef<HTMLButtonElement>(null);
+  const addNameInput = useRef<HTMLInputElement>(null);
+  const [announcement, setAnnouncement] = useState("");
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editName, setEditName] = useState("");
@@ -106,6 +114,10 @@ export function SettingsPage() {
     const timer = window.setTimeout(() => setUndo(null), UNDO_MS);
     return () => window.clearTimeout(timer);
   }, [undo]);
+
+  useEffect(() => {
+    if (advanced) addNameInput.current?.focus();
+  }, [advanced]);
 
   useEffect(() => {
     if (editingId !== null) editNameInput.current?.focus();
@@ -223,15 +235,38 @@ export function SettingsPage() {
     });
   };
 
+  // The one add path, shared by the search and the URL form.
+  const addAndAnnounce = async (gameName: string, gameUrl: string) => {
+    const ok = await write(async (db) => {
+      await addGame(db, gameName, gameUrl, dayKey(new Date()));
+    });
+    if (ok) announce(strings.settings.search.added(gameName.trim()));
+    return ok;
+  };
+
+  // A live region reads a change of text only: emptied first, the same
+  // message twice in a row is read twice.
+  const announce = (message: string) => {
+    setAnnouncement("");
+    window.setTimeout(() => setAnnouncement(message), ANNOUNCE_GAP_MS);
+  };
+
+  const openUrlForm = (typed: string) => {
+    setName(typed);
+    // The focus effect only fires on opening: an open form needs a direct focus.
+    if (advanced) addNameInput.current?.focus();
+    else setAdvanced(true);
+  };
+
   const onAdd = (e: FormEvent) => {
     e.preventDefault();
     if (!checkUrl(url, setError)) return;
-    write(async (db) => {
-      await addGame(db, name, url, dayKey(new Date()));
-    }).then((ok) => {
+    addAndAnnounce(name, url).then((ok) => {
       if (ok) {
         setName("");
         setUrl("");
+        setAdvanced(false);
+        advancedToggle.current?.focus();
       }
     });
   };
@@ -371,31 +406,53 @@ export function SettingsPage() {
               ))}
             </ul>
 
-            <form onSubmit={onAdd} noValidate>
-              <input
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={strings.settings.namePlaceholder}
-                aria-label={strings.settings.namePlaceholder}
-              />
-              <input
-                required
-                type="url"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder={strings.settings.urlPlaceholder}
-                aria-label={strings.settings.urlPlaceholder}
-                aria-invalid={error}
-              />
-              <IconButton
-                label={strings.settings.add}
-                icon={Plus}
-                type="submit"
-                disabled={busy || !name.trim()}
-              />
-              {error && <p role="alert">{strings.settings.invalidUrl}</p>}
-            </form>
+            <GameSearch
+              games={games}
+              busy={busy}
+              onAdd={addAndAnnounce}
+              onAddByUrl={openUrlForm}
+            />
+            <button
+              type="button"
+              ref={advancedToggle}
+              className="ink-action add-by-url"
+              aria-expanded={advanced}
+              onClick={() => setAdvanced(!advanced)}
+            >
+              {strings.settings.search.addByUrl}
+            </button>
+
+            {advanced && (
+              <form onSubmit={onAdd} noValidate>
+                <input
+                  ref={addNameInput}
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={strings.settings.namePlaceholder}
+                  aria-label={strings.settings.namePlaceholder}
+                />
+                <input
+                  required
+                  type="url"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder={strings.settings.urlPlaceholder}
+                  aria-label={strings.settings.urlPlaceholder}
+                  aria-invalid={error}
+                />
+                <IconButton
+                  label={strings.settings.add}
+                  icon={Plus}
+                  type="submit"
+                  disabled={busy || !name.trim()}
+                />
+                {error && <p role="alert">{strings.settings.invalidUrl}</p>}
+              </form>
+            )}
+            <p className="sr-only" role="status">
+              {announcement}
+            </p>
 
             <label className="shuffle">
               <input
