@@ -325,3 +325,32 @@ describe("lovedGames", () => {
     expect(fetchCatalog).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("searchSource", () => {
+  test("searchSource and load share one catalog request", async () => {
+    const { dles, fetchCatalog } = setup();
+    await Promise.all([dles.load(day, []), dles.searchSource(day)]);
+    expect(fetchCatalog).toHaveBeenCalledTimes(1);
+  });
+
+  test("searchSource joins the loved list", async () => {
+    const { dles } = setup();
+    const source = await dles.searchSource(day);
+    expect(source.limited).toBe(false);
+    expect(source.games.find((g) => g.name === "Wordle")).toMatchObject({
+      category: "Logic",
+      loved: 259,
+    });
+  });
+
+  test("searchSource falls back, limited, when the fetch fails, and the next call asks again", async () => {
+    const fetchCatalog = vi
+      .fn<() => Promise<string>>()
+      .mockImplementationOnce(boom)
+      .mockResolvedValue(home);
+    const { dles } = setup({ fetchCatalog });
+    expect((await dles.searchSource(day)).limited).toBe(true);
+    expect((await dles.searchSource(day)).limited).toBe(false);
+    expect(fetchCatalog).toHaveBeenCalledTimes(2);
+  });
+});
