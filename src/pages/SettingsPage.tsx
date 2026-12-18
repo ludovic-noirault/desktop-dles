@@ -236,11 +236,8 @@ export function SettingsPage() {
   const onAdd = (e: FormEvent) => {
     e.preventDefault();
     if (!checkUrl(url, setError)) return;
-    write(async (db) => {
-      await addGame(db, name, url, dayKey(new Date()));
-    }).then((ok) => {
+    addAndAnnounce(name, url).then((ok) => {
       if (ok) {
-        setAnnouncement(strings.settings.search.added(name.trim()));
         setName("");
         setUrl("");
         setAdvanced(false);
@@ -249,11 +246,12 @@ export function SettingsPage() {
     });
   };
 
-  const onSearchAdd = async (gameName: string, gameUrl: string) => {
+  // The one add path, shared by the search and the URL form.
+  const addAndAnnounce = async (gameName: string, gameUrl: string) => {
     const ok = await write(async (db) => {
       await addGame(db, gameName, gameUrl, dayKey(new Date()));
     });
-    if (ok) setAnnouncement(strings.settings.search.added(gameName));
+    if (ok) setAnnouncement(strings.settings.search.added(gameName.trim()));
     return ok;
   };
 
@@ -395,7 +393,7 @@ export function SettingsPage() {
             <GameSearch
               games={games}
               busy={busy}
-              onAdd={onSearchAdd}
+              onAdd={addAndAnnounce}
               onAddByUrl={(typed) => {
                 setName(typed);
                 // The focus effect only fires on opening: an open form needs a direct focus.

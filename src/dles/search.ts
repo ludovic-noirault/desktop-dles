@@ -72,11 +72,7 @@ export function searchGames(
 ): Suggestion[] {
   const q = fold(query.trim());
   if (q === "") return [];
-  const inRoutine = new Set<string>();
-  for (const g of routine) {
-    const key = gameUrlKey(g.url);
-    if (key !== null) inRoutine.add(key);
-  }
+  const inRoutine = new Set(routine.flatMap((g) => gameUrlKey(g.url) ?? []));
   const ranked: { suggestion: Suggestion; rank: number }[] = [];
   for (const game of source) {
     const key = gameUrlKey(game.url);
